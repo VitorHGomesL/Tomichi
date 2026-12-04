@@ -58,13 +58,13 @@ A modelagem inicial do sistema é composta por cinco entidades principais:
 
 | Entidade | Responsabilidade |
 |---|---|
-| `UserPerformer` | Representação dos usuários executores |
-| `UserSupporter` | Representação dos usuários acompanhantes |
-| `SupportRelationship` | Gerenciamento dos vínculos entre usuários |
-| `Task` | Definição e configuração das tarefas |
-| `TaskRecord` | Registro individual das ocorrências e seus respectivos status |
+| `UserPerformerModel` | Representação dos usuários executores |
+| `UserSupporterModel` | Representação dos usuários acompanhantes |
+| `SupportRelationshipModel` | Gerenciamento dos vínculos entre usuários |
+| `TaskModel` | Definição e configuração das tarefas |
+| `TaskRecordModel` | Registro individual das ocorrências e seus respectivos status |
 
-A distinção entre `Task` e `TaskRecord` permite manter as configurações da tarefa independentes de seu histórico de execução, evitando redundância de informações e possibilitando análises posteriores de desempenho.
+A distinção entre `TaskModel` e `TaskRecordModel` permite manter as configurações da tarefa independentes de seu histórico de execução, evitando redundância de informações e possibilitando análises posteriores de desempenho.
 
 ## Stack tecnológica
 

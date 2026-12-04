@@ -5,16 +5,16 @@ import io.github.vitorhgomesl.tomichi.enums.TaskStatus;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class TaskRecord {
+public class TaskRecordModel {
     private Long recordId;
-    private final Task task;
+    private final TaskModel task;
     private TaskStatus taskStatus;
     private LocalDateTime recordScheduledDate;
     private final LocalDateTime recordCreatedAt;
     private LocalDateTime recordUpdatedAt;
     private LocalDateTime recordCompletedAt;
 
-    public TaskRecord(Task task) {
+    public TaskRecordModel(TaskModel task) {
         this.task = task;
         this.taskStatus = TaskStatus.PENDING;
         this.recordCreatedAt = LocalDateTime.now();
@@ -26,7 +26,7 @@ public class TaskRecord {
         return recordId;
     }
 
-    public Task getTask() {
+    public TaskModel getTask() {
         return task;
     }
 

@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class Task {
+public class TaskModel {
     private Long taskId;
-    private final UserPerformer userPerformer;
-    private final List<TaskRecord> taskRecord;
+    private final UserPerformerModel userPerformer;
+    private final List<TaskRecordModel> taskRecordModel;
     private String taskTitle;
     private String taskDescription;
     private final LocalDateTime taskCreatedAt;
@@ -23,13 +23,13 @@ public class Task {
     private Set<DayOfWeek> weeklyTaskFrequency;
     private boolean taskSharedWithSupporters;
 
-    public Task(
-            UserPerformer userPerformer,
+    public TaskModel(
+            UserPerformerModel userPerformer,
             String taskTitle
             ) {
         this.userPerformer = userPerformer;
         this.taskTitle = taskTitle;
-        this.taskRecord = new ArrayList<>();
+        this.taskRecordModel = new ArrayList<>();
         this.weeklyTaskFrequency = Set.of();
         this.taskFrequency = TaskFrequency.ONETIME;
         this.taskCreatedAt = LocalDateTime.now();
@@ -43,12 +43,12 @@ public class Task {
         return taskId;
     }
 
-    public UserPerformer getUserPerformer() {
+    public UserPerformerModel getUserPerformer() {
         return userPerformer;
     }
 
-    public List<TaskRecord> getTaskRecord() {
-        return List.copyOf(taskRecord);
+    public List<TaskRecordModel> getTaskRecord() {
+        return List.copyOf(taskRecordModel);
     }
 
     public String getTaskTitle() {
@@ -89,8 +89,8 @@ public class Task {
 
     //========SETTERS========
 
-    public void addTaskRecord(TaskRecord taskRecord) {
-        this.taskRecord.add(taskRecord);
+    public void addTaskRecord(TaskRecordModel taskRecordModel) {
+        this.taskRecordModel.add(taskRecordModel);
     }
 
     public void setTaskTitle(String taskTitle) {
