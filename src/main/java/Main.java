@@ -1,4 +1,4 @@
-import io.github.vitorhgomesl.tomichi.repository.UserDAO;
+import io.github.vitorhgomesl.tomichi.infrastructure.repository.UserDAO;
 import io.github.vitorhgomesl.tomichi.domain.interfaces.InterfaceCLI;
 import java.util.Scanner;
 

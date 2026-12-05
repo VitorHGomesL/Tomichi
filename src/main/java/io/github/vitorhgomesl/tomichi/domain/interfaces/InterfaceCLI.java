@@ -2,7 +2,7 @@ package io.github.vitorhgomesl.tomichi.domain.interfaces;
 
 import io.github.vitorhgomesl.tomichi.domain.exception.UserNotFoundException;
 import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;
-import io.github.vitorhgomesl.tomichi.repository.UserDAO;
+import io.github.vitorhgomesl.tomichi.infrastructure.repository.UserDAO;
 
 import java.util.Scanner;
 import java.util.UUID;

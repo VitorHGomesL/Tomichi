@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,7 +34,7 @@ class TaskModelRecordTest {
         SupportRelationshipModel supportRelationshipModel = new SupportRelationshipModel(
                 userPerformer,
                 userSupporter);
-        task = new TaskModel(userPerformer, "Testar aplicação");
+        task = new TaskModel(userPerformer, Optional.of("Testando aplicação aaaaaaa"), "Testar aplicações!");
         taskRecordModel = new TaskRecordModel(task);
     }
 

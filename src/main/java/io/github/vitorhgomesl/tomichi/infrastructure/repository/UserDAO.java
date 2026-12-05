@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.repository;
+package io.github.vitorhgomesl.tomichi.infrastructure.repository;
 
 import io.github.vitorhgomesl.tomichi.domain.exception.UserNotFoundException;
 import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;
