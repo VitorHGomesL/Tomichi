@@ -1,7 +1,6 @@
-package io.github.vitorhgomesl.tomichi.service;
+package io.github.vitorhgomesl.tomichi.interfaces;
 
 import io.github.vitorhgomesl.tomichi.exception.UserNotFoundException;
-import io.github.vitorhgomesl.tomichi.interfaces.basicInterface;
 import io.github.vitorhgomesl.tomichi.model.UserPerformerModel;
 import io.github.vitorhgomesl.tomichi.repository.UserDAO;
 

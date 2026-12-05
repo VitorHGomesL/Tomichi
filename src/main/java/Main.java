@@ -1,8 +1,6 @@
-import io.github.vitorhgomesl.tomichi.model.*;
 import io.github.vitorhgomesl.tomichi.repository.UserDAO;
-import io.github.vitorhgomesl.tomichi.service.InterfaceCLI;
+import io.github.vitorhgomesl.tomichi.interfaces.InterfaceCLI;
 import java.util.Scanner;
-import java.util.UUID;
 
 public class Main {
     public static void main(String args[]){
