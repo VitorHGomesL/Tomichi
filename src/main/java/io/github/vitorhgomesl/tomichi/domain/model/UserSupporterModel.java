@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.model;
+package io.github.vitorhgomesl.tomichi.domain.model;
 
 import java.util.UUID;
 

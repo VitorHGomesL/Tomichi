@@ -1,6 +1,7 @@
 package io.github.vitorhgomesl.tomichi.model;
 
-import io.github.vitorhgomesl.tomichi.enums.TaskStatus;
+import io.github.vitorhgomesl.tomichi.domain.model.*;
+import io.github.vitorhgomesl.tomichi.domain.enums.TaskStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.interfaces;
+package io.github.vitorhgomesl.tomichi.domain.interfaces;
 
 public interface basicInterface {
     public void run();

@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.service;
+package io.github.vitorhgomesl.tomichi.domain;
 
 import java.util.UUID;
 import org.springframework.util.Assert;

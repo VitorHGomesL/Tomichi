@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.enums;
+package io.github.vitorhgomesl.tomichi.domain.enums;
 
 public enum TaskStatus {
     DONE,

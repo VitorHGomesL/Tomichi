@@ -1,7 +1,7 @@
-package io.github.vitorhgomesl.tomichi.model;
+package io.github.vitorhgomesl.tomichi.domain.model;
 
-import io.github.vitorhgomesl.tomichi.enums.TaskFrequency;
-import io.github.vitorhgomesl.tomichi.service.TaskId;
+import io.github.vitorhgomesl.tomichi.domain.enums.TaskFrequency;
+import io.github.vitorhgomesl.tomichi.domain.TaskId;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

@@ -1,5 +1,5 @@
 import io.github.vitorhgomesl.tomichi.repository.UserDAO;
-import io.github.vitorhgomesl.tomichi.interfaces.InterfaceCLI;
+import io.github.vitorhgomesl.tomichi.domain.interfaces.InterfaceCLI;
 import java.util.Scanner;
 
 public class Main {

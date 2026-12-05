@@ -1,11 +1,10 @@
 package io.github.vitorhgomesl.tomichi.repository;
 
-import io.github.vitorhgomesl.tomichi.exception.UserNotFoundException;
-import io.github.vitorhgomesl.tomichi.model.UserPerformerModel;
+import io.github.vitorhgomesl.tomichi.domain.exception.UserNotFoundException;
+import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class UserDAO {
     private List<UserPerformerModel> userPerformerList= new ArrayList<>();
