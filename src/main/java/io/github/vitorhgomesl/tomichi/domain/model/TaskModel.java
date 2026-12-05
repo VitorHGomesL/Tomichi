@@ -1,20 +1,22 @@
 package io.github.vitorhgomesl.tomichi.model;
 
 import io.github.vitorhgomesl.tomichi.enums.TaskFrequency;
+import io.github.vitorhgomesl.tomichi.service.TaskId;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public class TaskModel {
-    private Long taskId;
+    private TaskId taskId;
     private final UserPerformerModel userPerformer;
     private final List<TaskRecordModel> taskRecordModel;
     private String taskTitle;
-    private String taskDescription;
+    private Optional<String> taskDescription;
     private final LocalDateTime taskCreatedAt;
     private LocalDate taskStartDate;
     private LocalDate taskEndDate;
@@ -25,10 +27,13 @@ public class TaskModel {
 
     public TaskModel(
             UserPerformerModel userPerformer,
+            Optional<String> taskDescription,
             String taskTitle
             ) {
+        this.taskId = new TaskId();
         this.userPerformer = userPerformer;
         this.taskTitle = taskTitle;
+        this.taskDescription = taskDescription;
         this.taskRecordModel = new ArrayList<>();
         this.weeklyTaskFrequency = Set.of();
         this.taskFrequency = TaskFrequency.ONETIME;
@@ -39,7 +44,7 @@ public class TaskModel {
 
     //========GETTERS========
 
-    public Long getTaskId() {
+    public TaskId getTaskId() {
         return taskId;
     }
 
@@ -55,7 +60,7 @@ public class TaskModel {
         return taskTitle;
     }
 
-    public String getTaskDescription() {
+    public Optional<String> getTaskDescription() {
         return taskDescription;
     }
 
@@ -97,7 +102,7 @@ public class TaskModel {
         this.taskTitle = taskTitle;
     }
 
-    public void setTaskDescription(String taskDescription) {
+    public void setTaskDescription(Optional<String> taskDescription) {
         this.taskDescription = taskDescription;
     }
 

@@ -1,12 +1,13 @@
 package io.github.vitorhgomesl.tomichi.model;
 
 import io.github.vitorhgomesl.tomichi.enums.TaskStatus;
+import io.github.vitorhgomesl.tomichi.service.TaskId;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class TaskRecordModel {
-    private Long recordId;
+    private TaskId recordId;
     private final TaskModel task;
     private TaskStatus taskStatus;
     private LocalDateTime recordScheduledDate;
@@ -22,7 +23,7 @@ public class TaskRecordModel {
 
     //=======GETTERS=======
 
-    public Long getRecordId() {
+    public TaskId getRecordId() {
         return recordId;
     }
 
