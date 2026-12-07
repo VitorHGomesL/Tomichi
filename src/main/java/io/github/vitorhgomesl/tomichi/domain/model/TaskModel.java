@@ -39,9 +39,6 @@ public class TaskModel {
             LocalDateTime endDate
             ) {
 
-
-
-
         this.taskId = new TaskId();
         this.userPerformer = userPerformer;
         this.taskTitle = taskTitle;
