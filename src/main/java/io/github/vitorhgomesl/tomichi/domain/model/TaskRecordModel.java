@@ -2,7 +2,6 @@ package io.github.vitorhgomesl.tomichi.domain.model;
 
 import io.github.vitorhgomesl.tomichi.domain.enums.TaskStatus;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record TaskRecordModel(
@@ -10,7 +9,7 @@ public record TaskRecordModel(
     TaskStatus taskStatus,
     LocalDateTime recordScheduledDate,
     LocalDateTime recordCreatedAt,
-    LocalDateTime recordCompletedAt,
+    LocalDateTime taskCompletedAt,
     LocalDateTime taskStartDate,
     LocalDateTime taskEndDate
 ){

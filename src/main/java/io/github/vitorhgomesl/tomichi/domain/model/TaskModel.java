@@ -4,47 +4,91 @@ import io.github.vitorhgomesl.tomichi.domain.enums.TaskFrequency;
 import io.github.vitorhgomesl.tomichi.domain.TaskId;
 import io.github.vitorhgomesl.tomichi.domain.enums.TaskStatus;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NonNull;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 
-@Getter
+
 // @Setter -- lembrar de criar os setters individualmente
+@Getter
 public class TaskModel {
+
+    private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MAX_DESCRIPTION_LENGTH = 800;
+    //Task Essential Attributes
     private final TaskId taskId;
     private final UserPerformerModel userPerformer;
-
     private final List<TaskRecordModel> taskRecords = new LinkedList<>();
-
-    private String taskTitle;
-    private String taskDescription;
-
     private final LocalDateTime taskCreatedAt;
 
 
-    private boolean taskIsActive;
+    //Task Adaptative Atributes (TaskRecordAtributes)
 
+    private String taskTitle;
+    private String taskDescription;
+    private boolean taskIsActive;
     private TaskFrequency taskFrequency;
     private Set<DayOfWeek> weeklyTaskFrequency;
-
     private boolean taskSharedWithSupporters;
 
+
+    /*
+    * CONSTRUTOR DA CLASSE TASKMODEL
+    * Recebe como parâmetros:
+    * 1 - Usuário vinculado (userPerformer)
+    * 2 - Título da tarefa (taskTitle)
+    * 3 - Descrição da tarefa (taskDescription)
+    * 4 - Data de ínicio da tarefa (startDate) | (Não é necessariamente a data de criação)
+    *
+    * Define como valores padrões:
+    *
+    * 5 - Id da Task (taskId) | Recebe um UUID para identificação da task, vindo do
+    * metodo default da classe TaskId,
+    *
+    * 6 - Frequência semanal da task (weeklyTaskFrequency) | array vazio, podendo ter
+    *     os valores dos dias da semana, iniciando vazio ( [] )
+    *
+    * 7 - Frequência de realização da task (taskFrequency) | inicia como ONETIME
+    *
+    * 8 - Data de cadastro da tarefa (taskCreatedAt) | recebe o horário em que a classe
+    *     foi criada (LocalDateTime.now())
+    *
+    * 9 - Ativação da task (taskIsActive) | Inicia como ativa por padrão, desativada quando concluida
+    *
+    * 10 - Permissão para compartilhar com os supporters (taskSharedWithSupporters) |
+    *      Inicia falso por privacidade, mudando pra true caso o usuário desejar compartilhar
+    *      com alguem
+    *
+    *
+    * Ao final, o construtor também cria um novo TaskRecordModel, recebendo como valores:
+    *
+    * 11 - Status da Tarefa (taskStatus) | Recebe como valor o status PENDING
+    * 12 - Data de conclusão efetiva da Tarefa (conclusionDate) | Recebe null como valor padrão, sendo alterado somente na conclusão da tarefa
+    * 13 - Data de conclusão estimada da Tarefa (ScheduledDate) | Recebe como valor padrão o dia seguinte
+    * 14 - Data de ínicio da tarefa (StartDate) | Conforme definido no item 4
+    * 15 - Data de fim efetivo da Tar
+    *
+    * */
     public TaskModel(
-            UserPerformerModel userPerformer,
+            @NonNull UserPerformerModel userPerformer,
+            @NonNull String taskTitle,
             String taskDescription,
-            String taskTitle,
-            LocalDateTime startDate,
-            LocalDateTime endDate
+            LocalDateTime startDate
             ) {
+        this.userPerformer = userPerformer;
+        changeTaskTitle(taskTitle);
+
+        if (taskDescription != null) {
+            changeTaskDescription(taskDescription);
+        }
+
+        if(startDate == null){
+            startDate = LocalDateTime.now();
+        }
 
         this.taskId = new TaskId();
-        this.userPerformer = userPerformer;
-        this.taskTitle = taskTitle;
-        this.taskDescription = taskDescription;
-
-
         this.weeklyTaskFrequency = Set.of();
         this.taskFrequency = TaskFrequency.ONETIME;
         this.taskCreatedAt = LocalDateTime.now();
@@ -53,45 +97,91 @@ public class TaskModel {
 
         createRecord(
                 TaskStatus.PENDING,
-                LocalDateTime.now().plusDays(1),
+                startDate.plusDays(1),
                 null,
                 startDate,
-                endDate
+                null
         );
 
     }
+    /*Getter da descrição, dado que está pode ser null
+    * Para demais atributos padronizados foi usado os Getters do lombok
+    * */
+    public Optional<String> getTaskDescription() {
+        return Optional.ofNullable(taskDescription);
+    }
 
+    public LocalDateTime getRecordCompletedAt(){
+        return taskRecords.getLast().taskCompletedAt();
+    }
+
+    /*
+    * Getters de TaskRecodModel
+    * o TaskRecordModel é um mero registro das alterçaões da Task, para o usuário final,
+    * os atributos são da própria task, cada alteração na Task gera um novo TaskRecordModel,
+    * entretanto, como os valores relevantes para as operações são do estado ATUAL da task,
+    * os getters pegam o atributo do último TaskRecordModel disponível, e os setters criam
+    * um novo TaskRecordModel para registrar a alteração.
+    */
     public List<TaskRecordModel> getTaskRecords() {
         return List.copyOf(taskRecords);
+    }
+
+   public LocalDateTime getRecordUpdatedAt(){
+        return taskRecords.getLast().recordCreatedAt();
+   }
+
+    public LocalDateTime getRecordScheduledDate(){
+        return taskRecords.getLast().recordScheduledDate();
     }
 
     public TaskStatus getTaskStatus() {
         return taskRecords.getLast().taskStatus();
     }
 
+    public LocalDateTime getStartDate(){
+       return taskRecords.getLast().taskStartDate();
+    }
+
+    public LocalDateTime getEndDate(){
+        return taskRecords.getLast().taskEndDate();
+    }
+
+    public LocalDateTime getTaskCompletedAt(){
+       return taskRecords.getLast().taskCompletedAt();
+    }
+
+
+    @NonNull
     private TaskRecordModel createRecord(
-            TaskStatus status,
-            LocalDateTime scheduledDate,
+            /*Todos os valores de entrada devem ser NonNull, pois no record inicial, ele
+            * já é preenchido com os valores, e a task só pode ser alterada com a criação
+            * de um novo record, que por sua vez toma os valores antigos para o que não foi
+            * recebido (dado que não foi alterado).
+            *
+            * conclusionDate e endDate podem ser Null pois não necessariamente o usuário
+            * precisa as inserir, as demais recebem valores padrão.
+            */
+            @NonNull TaskStatus status,
+            @NonNull LocalDateTime scheduledDate,
             LocalDateTime conclusionDate,
-            LocalDateTime startDate,
+            @NonNull LocalDateTime startDate,
             LocalDateTime endDate
     ) {
-        Objects.requireNonNull(startDate);
-        Objects.requireNonNull(status);
-        Objects.requireNonNull(scheduledDate);
-        Objects.requireNonNull(endDate);
 
-        if (endDate.isBefore(startDate)) {
+        if (endDate != null && endDate.isBefore(startDate)) {
             throw new IllegalArgumentException(
                     "End date cannot be before start date."
             );
         }
 
-        if (scheduledDate.isBefore(startDate) || scheduledDate.isAfter(endDate)) {
+        if (scheduledDate.isBefore(startDate) ||
+                (endDate != null && scheduledDate.isAfter(endDate))) {
             throw new IllegalArgumentException(
                     "Scheduled date must be within the task period."
             );
         }
+
         TaskRecordModel record = new TaskRecordModel(
                 taskRecords.size(),
                 status,
@@ -107,7 +197,14 @@ public class TaskModel {
         return record;
     }
 
-    public TaskRecordModel updateStatus(TaskStatus status) {
+
+    /*
+    *
+    * Setters do TaskRecordModel (Muito mais "alteradores" do que setters)
+    *
+    * */
+    
+    public TaskRecordModel setTaskStatus(TaskStatus status) {
 
         if (status == getTaskStatus()) {
             throw new IllegalStateException(
@@ -133,7 +230,7 @@ public class TaskModel {
         return createRecord(
                 getTaskStatus(),
                 scheduledDate,
-                taskRecords.getLast().recordCompletedAt(),
+                taskRecords.getLast().taskCompletedAt(),
                 taskRecords.getLast().taskStartDate(),
                 taskRecords.getLast().taskEndDate()
         );
@@ -144,7 +241,7 @@ public class TaskModel {
         return createRecord(
                 getTaskStatus(),
                 taskRecords.getLast().recordScheduledDate(),
-                taskRecords.getLast().recordCompletedAt(),
+                taskRecords.getLast().taskCompletedAt(),
                 startDate,
                 taskRecords.getLast().taskEndDate()
                 );
@@ -155,14 +252,79 @@ public class TaskModel {
         return createRecord(
                 getTaskStatus(),
                 taskRecords.getLast().recordScheduledDate(),
-                taskRecords.getLast().recordCompletedAt(),
+                taskRecords.getLast().taskCompletedAt(),
                 taskRecords.getLast().taskStartDate(),
                 endDate
         );
     }
 
-
-    public Optional<String> getTaskDescription() {
-        return Optional.ofNullable(taskDescription);
+    public boolean isActive(){
+       return this.taskIsActive;
     }
+
+    public void changeTaskTitle(@NonNull String newTitle){
+
+        newTitle = newTitle.strip();
+
+        if (newTitle.isBlank()){
+            throw new IllegalArgumentException(
+                    "Task title cannot be blank."
+            );
+        }
+
+        if (newTitle.length() > MAX_TITLE_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Task title cannot exceed 100 characters."
+            );
+        }
+
+        this.taskTitle = newTitle;
+    }
+    /*
+    * o metodo changeTaskDescription deve ser chamado unicamente quando uma descrição
+    * vier a ser inserida, por isso possui validações contra entradas null ou em branco.
+    * */
+    public void changeTaskDescription(@NonNull String newDescription){
+
+        newDescription = newDescription.strip();
+
+        if (newDescription.isBlank()){
+            throw new IllegalArgumentException(
+                    "Task description cannot be blank."
+            );
+        }
+
+        if (newDescription.length() > MAX_DESCRIPTION_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Task description cannot exceed 800 characters."
+            );
+        }
+
+        this.taskDescription = newDescription;
+    }
+
+    public void removeDescription(){
+        this.taskDescription = null;
+    }
+
+    public void activateTask(){
+        this.taskIsActive = true;
+    }
+
+    public void deactivateTask(){
+        this.taskIsActive = false;
+    }
+
+    public void shareWithSupporters(){
+        this.taskSharedWithSupporters = true;
+    }
+
+    public void makePrivate(){
+        this.taskSharedWithSupporters = false;
+    }
+
+    public void changeFrequency(TaskFrequency newFrequency){
+        this.taskFrequency = newFrequency;
+    }
+
 }
