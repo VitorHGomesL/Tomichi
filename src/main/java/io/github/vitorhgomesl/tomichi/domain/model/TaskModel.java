@@ -3,15 +3,18 @@ package io.github.vitorhgomesl.tomichi.domain.model;
 import io.github.vitorhgomesl.tomichi.domain.enums.TaskFrequency;
 import io.github.vitorhgomesl.tomichi.domain.TaskId;
 import io.github.vitorhgomesl.tomichi.domain.enums.TaskStatus;
+import jakarta.annotation.Nonnull;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Setter;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 
-@Getter
+
 // @Setter -- lembrar de criar os setters individualmente
+@Getter
 public class TaskModel {
     private final TaskId taskId;
     private final UserPerformerModel userPerformer;
@@ -33,8 +36,8 @@ public class TaskModel {
 
     public TaskModel(
             UserPerformerModel userPerformer,
-            String taskDescription,
             String taskTitle,
+            String taskDescription,
             LocalDateTime startDate,
             LocalDateTime endDate
             ) {
@@ -61,37 +64,79 @@ public class TaskModel {
 
     }
 
-    public List<TaskRecordModel> getTaskRecords() {
-        return List.copyOf(taskRecords);
+    public LocalDateTime getRecordCompletedAt(){
+        return taskRecords.getLast().recordCompletedAt();
+    }
+
+    /*
+    * Getters e Setters de TaskRecodModel
+    * o TaskRecordModel é um mero registro das alterçaões da Task, para o usuário final,
+    * os atributos são da própria task, cada alteração na Task gera um novo TaskRecordModel,
+    * entretanto, como os valores relevantes para as operações são do estado ATUAL da task,
+    * os getters pegam o atributo do último TaskRecordModel disponível, e os setters criam
+    * um novo TaskRecordModel para registrar a alteração.
+    */
+
+   public LocalDateTime getRecordUpdatedAt(){
+        return taskRecords.getLast().recordCreatedAt();
+   }
+
+    public LocalDateTime getRecordScheduledDate(){
+        return taskRecords.getLast().recordScheduledDate();
     }
 
     public TaskStatus getTaskStatus() {
         return taskRecords.getLast().taskStatus();
     }
 
+    public List<TaskRecordModel> getTaskRecords() {
+        return List.copyOf(taskRecords);
+    }
+
+    public LocalDateTime getStartDate(){
+       return taskRecords.getLast().taskStartDate();
+    }
+
+    public LocalDateTime getEndDate(){
+        return taskRecords.getLast().taskEndDate();
+    }
+    public LocalDateTime getLastRecordCreationDate(){
+       return taskRecords.getLast().recordCreatedAt();
+    }
+
+    public LocalDateTime getTaskCompletedAt(){
+       return taskRecords.getLast().recordCompletedAt();
+    }
+    @NonNull
     private TaskRecordModel createRecord(
-            TaskStatus status,
-            LocalDateTime scheduledDate,
+            /*Todos os valores de entrada devem ser NonNull, pois no record inicial, ele
+            * já é preenchido com os valores, e a task só pode ser alterada com a criação
+            * de um novo record, que por sua vez toma os valores antigos para o que não foi
+            * recebido (dado que não foi alterado).
+            *
+            * conclusionDate e endDate podem ser Null pois não necessariamente o usuário
+            * precisa as inserir, as demais recebem valores padrão.
+            */
+            @NonNull TaskStatus status,
+            @NonNull LocalDateTime scheduledDate,
             LocalDateTime conclusionDate,
-            LocalDateTime startDate,
+            @NonNull LocalDateTime startDate,
             LocalDateTime endDate
     ) {
-        Objects.requireNonNull(startDate);
-        Objects.requireNonNull(status);
-        Objects.requireNonNull(scheduledDate);
-        Objects.requireNonNull(endDate);
 
-        if (endDate.isBefore(startDate)) {
+        if (endDate != null && endDate.isBefore(startDate)) {
             throw new IllegalArgumentException(
                     "End date cannot be before start date."
             );
         }
 
-        if (scheduledDate.isBefore(startDate) || scheduledDate.isAfter(endDate)) {
+        if (scheduledDate.isBefore(startDate) ||
+                (endDate != null && scheduledDate.isAfter(endDate))) {
             throw new IllegalArgumentException(
                     "Scheduled date must be within the task period."
             );
         }
+
         TaskRecordModel record = new TaskRecordModel(
                 taskRecords.size(),
                 status,
@@ -107,7 +152,7 @@ public class TaskModel {
         return record;
     }
 
-    public TaskRecordModel updateStatus(TaskStatus status) {
+    public TaskRecordModel setTaskStatus(TaskStatus status) {
 
         if (status == getTaskStatus()) {
             throw new IllegalStateException(
@@ -161,8 +206,14 @@ public class TaskModel {
         );
     }
 
-
     public Optional<String> getTaskDescription() {
         return Optional.ofNullable(taskDescription);
     }
+
+    public boolean isActive(){
+       return this.taskIsActive;
+    }
+
+
+
 }
