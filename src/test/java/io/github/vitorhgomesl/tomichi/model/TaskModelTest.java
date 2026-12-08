@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,7 +19,6 @@ class TaskModelTest {
     private UserSupporterModel userSupporter;
 
     private LocalDateTime startDate;
-    private LocalDateTime endDate;
 
     @BeforeEach
     void setUp() {
@@ -43,14 +41,12 @@ class TaskModelTest {
                 );
 
         startDate = LocalDateTime.now().minusDays(1);
-        endDate = startDate.plusDays(8);
 
         task = new TaskModel(
                 userPerformer,
                 "Realizar Teste da aplicação",
                 "Implementar testes unitários no Tomichi",
-                startDate,
-                null
+                startDate
         );
     }
 
@@ -72,12 +68,12 @@ class TaskModelTest {
 
     @Test
     void shouldStartWithoutCompletionDate() {
-        assertNull(task.getRecordCompletedAt());
+        assertNull(task.getTaskCompletedAt());
     }
 
     @Test
-    void shouldStartWithoutEndDate() {
-        assertNull(task.getEndDate());
+    void shouldDefaultScheduledDateToOneDayAfterStartDate() {
+        assertEquals(startDate.plusDays(1), task.getTaskScheduledAt());
     }
 
     @Test
@@ -111,32 +107,43 @@ class TaskModelTest {
     }
 
     @Test
-    void shouldPreserveProvidedEndDate() {
-        TaskModel taskWithEndDate = new TaskModel(
+    void shouldDefaultStartDateWhenNull() {
+        LocalDateTime beforeCreation = LocalDateTime.now();
+
+        TaskModel taskWithoutStartDate = new TaskModel(
                 userPerformer,
-                "Tarefa com prazo",
+                "Tarefa sem início informado",
                 "Descrição da tarefa",
-                startDate,
-                endDate
+                null
         );
 
-        assertEquals(endDate, taskWithEndDate.getEndDate());
+        LocalDateTime afterCreation = LocalDateTime.now();
+        LocalDateTime actualStartDate = taskWithoutStartDate.getStartDate();
+
+        assertNotNull(actualStartDate);
+        assertFalse(actualStartDate.isBefore(beforeCreation));
+        assertFalse(actualStartDate.isAfter(afterCreation));
+
+        assertEquals(
+                actualStartDate.plusDays(1),
+                taskWithoutStartDate.getTaskScheduledAt()
+        );
     }
 
     @Test
-    void shouldAllowNullEndDate() {
-        LocalDateTime newScheduledDate = startDate.plusYears(1);
+    void shouldAllowCompletionBeforeScheduledDate() {
+        LocalDateTime scheduledDate = startDate.plusDays(4);
 
-        assertDoesNotThrow(
-                () -> task.rescheduleTask(newScheduledDate)
+        task.rescheduleTask(scheduledDate);
+        task.changeTaskStatus(TaskStatus.DONE);
+
+        assertNotNull(task.getTaskCompletedAt());
+
+        assertTrue(
+                task.getTaskCompletedAt().isBefore(scheduledDate)
         );
 
-        assertNull(task.getEndDate());
-
-        assertEquals(
-                newScheduledDate,
-                task.getRecordScheduledDate()
-        );
+        assertEquals(scheduledDate, task.getTaskScheduledAt());
     }
 
     @Test
@@ -145,8 +152,7 @@ class TaskModelTest {
                 userPerformer,
                 "Tarefa sem descrição",
                 null,
-                startDate,
-                null
+                startDate
         );
 
         assertTrue(taskWithoutDescription.getTaskDescription().isEmpty());
@@ -157,41 +163,41 @@ class TaskModelTest {
 
     @Test
     void shouldChangeStatusToDone() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         assertEquals(TaskStatus.DONE, task.getTaskStatus());
     }
 
     @Test
     void shouldSetCompletionDateWhenDone() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
-        assertNotNull(task.getRecordCompletedAt());
+        assertNotNull(task.getTaskCompletedAt());
     }
 
     @Test
     void shouldChangeBackToPending() {
-        task.setTaskStatus(TaskStatus.DONE);
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.PENDING);
 
         assertEquals(TaskStatus.PENDING, task.getTaskStatus());
     }
 
     @Test
     void shouldClearCompletionDateWhenReturningToPending() {
-        task.setTaskStatus(TaskStatus.DONE);
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.PENDING);
 
-        assertNull(task.getRecordCompletedAt());
+        assertNull(task.getTaskCompletedAt());
     }
 
     @Test
     void shouldRejectSameStatus() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         assertThrows(
                 IllegalStateException.class,
-                () -> task.setTaskStatus(TaskStatus.DONE)
+                () -> task.changeTaskStatus(TaskStatus.DONE)
         );
     }
 
@@ -199,23 +205,24 @@ class TaskModelTest {
     void shouldRejectNullStatus() {
         assertThrows(
                 NullPointerException.class,
-                () -> task.setTaskStatus(null)
+                () -> task.changeTaskStatus(null)
         );
     }
 
     @Test
     void shouldUpdateDateWhenChangingStatus() {
-        LocalDateTime previousUpdateDate = task.getRecordUpdatedAt();
+        LocalDateTime previousUpdateDate = task.getTaskUpdatedAt();
 
-        TaskRecordModel newRecord = task.setTaskStatus(TaskStatus.DONE);
+        TaskRecordModel newRecord =
+                task.changeTaskStatus(TaskStatus.DONE);
 
         assertFalse(
-                task.getRecordUpdatedAt().isBefore(previousUpdateDate)
+                task.getTaskUpdatedAt().isBefore(previousUpdateDate)
         );
 
         assertEquals(
                 newRecord.recordCreatedAt(),
-                task.getRecordUpdatedAt()
+                task.getTaskUpdatedAt()
         );
     }
 
@@ -225,23 +232,23 @@ class TaskModelTest {
 
         task.rescheduleTask(scheduledDate);
 
-        assertEquals(scheduledDate, task.getRecordScheduledDate());
+        assertEquals(scheduledDate, task.getTaskScheduledAt());
     }
 
     @Test
     void shouldUpdateDateWhenChangingScheduledDate() {
-        LocalDateTime previousUpdateDate = task.getRecordUpdatedAt();
+        LocalDateTime previousUpdateDate = task.getTaskUpdatedAt();
 
         TaskRecordModel newRecord =
                 task.rescheduleTask(startDate.plusDays(4));
 
         assertFalse(
-                task.getRecordUpdatedAt().isBefore(previousUpdateDate)
+                task.getTaskUpdatedAt().isBefore(previousUpdateDate)
         );
 
         assertEquals(
                 newRecord.recordCreatedAt(),
-                task.getRecordUpdatedAt()
+                task.getTaskUpdatedAt()
         );
     }
 
@@ -249,7 +256,7 @@ class TaskModelTest {
     void shouldPreserveStatusWhenInvalidChangeOccurs() {
         assertThrows(
                 NullPointerException.class,
-                () -> task.setTaskStatus(null)
+                () -> task.changeTaskStatus(null)
         );
 
         assertEquals(TaskStatus.PENDING, task.getTaskStatus());
@@ -257,21 +264,21 @@ class TaskModelTest {
 
     @Test
     void shouldPreserveCompletionDateWhenStatusIsRepeated() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         LocalDateTime originalDate = task.getTaskCompletedAt();
 
         assertThrows(
                 IllegalStateException.class,
-                () -> task.setTaskStatus(TaskStatus.DONE)
+                () -> task.changeTaskStatus(TaskStatus.DONE)
         );
 
-        assertEquals(originalDate, task.getRecordCompletedAt());
+        assertEquals(originalDate, task.getTaskCompletedAt());
     }
 
     @Test
     void shouldHaveCreationDate() {
-        assertNotNull(task.getLastRecordCreationDate());
+        assertNotNull(task.getTaskUpdatedAt());
     }
 
 
@@ -281,7 +288,7 @@ class TaskModelTest {
     void shouldCreateNewRecordWhenChangingStatus() {
         int previousSize = task.getTaskRecords().size();
 
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         assertEquals(
                 previousSize + 1,
@@ -318,25 +325,11 @@ class TaskModelTest {
     }
 
     @Test
-    void shouldCreateNewRecordWhenChangingEndDate() {
-        int previousSize = task.getTaskRecords().size();
-
-        task.changeEndDate(endDate);
-
-        assertEquals(
-                previousSize + 1,
-                task.getTaskRecords().size()
-        );
-
-        assertEquals(endDate, task.getEndDate());
-    }
-
-    @Test
     void shouldPreservePreviousRecord() {
         TaskRecordModel previousRecord =
                 task.getTaskRecords().getLast();
 
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         TaskRecordModel firstRecord =
                 task.getTaskRecords().getFirst();
@@ -345,7 +338,7 @@ class TaskModelTest {
 
         assertEquals(TaskStatus.PENDING, firstRecord.taskStatus());
 
-        assertNull(firstRecord.recordCompletedAt());
+        assertNull(firstRecord.taskCompletedAt());
     }
 
     @Test
@@ -354,13 +347,13 @@ class TaskModelTest {
                 task.getTaskRecords().getLast();
 
         TaskRecordModel secondRecord =
-                task.setTaskStatus(TaskStatus.DONE);
+                task.changeTaskStatus(TaskStatus.DONE);
 
         TaskRecordModel thirdRecord =
                 task.rescheduleTask(startDate.plusDays(4));
 
         TaskRecordModel fourthRecord =
-                task.setTaskStatus(TaskStatus.PENDING);
+                task.changeTaskStatus(TaskStatus.PENDING);
 
         List<TaskRecordModel> expectedRecords = List.of(
                 firstRecord,
@@ -388,14 +381,14 @@ class TaskModelTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> task.setTaskStatus(TaskStatus.PENDING)
+                () -> task.changeTaskStatus(TaskStatus.PENDING)
         );
 
         assertEquals(previousSize, task.getTaskRecords().size());
 
         assertThrows(
                 NullPointerException.class,
-                () -> task.setTaskStatus(null)
+                () -> task.changeTaskStatus(null)
         );
 
         assertEquals(previousSize, task.getTaskRecords().size());
@@ -410,8 +403,8 @@ class TaskModelTest {
 
     @Test
     void shouldGenerateSequentialRecordIds() {
-        task.setTaskStatus(TaskStatus.DONE);
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.PENDING);
         task.rescheduleTask(startDate.plusDays(4));
 
         List<TaskRecordModel> records = task.getTaskRecords();
@@ -423,9 +416,9 @@ class TaskModelTest {
 
     @Test
     void shouldReturnLatestRecordStatus() {
-        task.setTaskStatus(TaskStatus.DONE);
-        task.setTaskStatus(TaskStatus.PENDING);
-        task.setTaskStatus(TaskStatus.WAITING);
+        task.changeTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.WAITING);
 
         TaskRecordModel lastRecord =
                 task.getTaskRecords().getLast();
@@ -440,27 +433,19 @@ class TaskModelTest {
 
     @Test
     void shouldPreserveDatesWhenChangingStatus() {
-        task.changeEndDate(endDate);
-
         LocalDateTime previousStartDate = task.getStartDate();
-        LocalDateTime previousEndDate = task.getEndDate();
-        LocalDateTime previousScheduledDate = task.getRecordScheduledDate();
+        LocalDateTime previousScheduledDate = task.getTaskScheduledAt();
 
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         assertEquals(previousStartDate, task.getStartDate());
 
-        assertEquals(previousEndDate, task.getEndDate());
-
-        assertEquals(
-                previousScheduledDate,
-                task.getRecordScheduledDate()
-        );
+        assertEquals(previousScheduledDate, task.getTaskScheduledAt());
     }
 
     @Test
     void shouldPreserveStatusWhenRescheduling() {
-        task.setTaskStatus(TaskStatus.WAITING);
+        task.changeTaskStatus(TaskStatus.WAITING);
 
         TaskStatus previousStatus = task.getTaskStatus();
 
@@ -471,35 +456,36 @@ class TaskModelTest {
 
     @Test
     void shouldPreserveCompletionDateWhenRescheduling() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         LocalDateTime previousCompletionDate =
-                task.getRecordCompletedAt();
+                task.getTaskCompletedAt();
 
         task.rescheduleTask(startDate.plusDays(4));
 
         assertEquals(
                 previousCompletionDate,
-                task.getRecordCompletedAt()
+                task.getTaskCompletedAt()
         );
     }
 
     @Test
-    void shouldPreserveEndDateWhenChangingStartDate() {
-        task.changeEndDate(endDate);
-
-        LocalDateTime previousEndDate = task.getEndDate();
+    void shouldPreserveScheduledDateWhenChangingStartDate() {
+        LocalDateTime previousScheduledDate = task.getTaskScheduledAt();
 
         task.changeStartDate(startDate.plusHours(1));
 
-        assertEquals(previousEndDate, task.getEndDate());
+        assertEquals(
+                previousScheduledDate,
+                task.getTaskScheduledAt()
+        );
     }
 
     @Test
-    void shouldPreserveStartDateWhenChangingEndDate() {
+    void shouldPreserveStartDateWhenRescheduling() {
         LocalDateTime previousStartDate = task.getStartDate();
 
-        task.changeEndDate(endDate);
+        task.rescheduleTask(startDate.plusDays(4));
 
         assertEquals(previousStartDate, task.getStartDate());
     }
@@ -508,10 +494,9 @@ class TaskModelTest {
     void shouldPreserveTaskCreationDateAfterChanges() {
         LocalDateTime originalCreationDate = task.getTaskCreatedAt();
 
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
         task.rescheduleTask(startDate.plusDays(4));
         task.changeStartDate(startDate.plusHours(1));
-        task.changeEndDate(endDate);
 
         assertEquals(
                 originalCreationDate,
@@ -521,16 +506,6 @@ class TaskModelTest {
 
 
     // Testes de validação das datas
-
-    @Test
-    void shouldRejectEndDateBeforeStartDate() {
-        LocalDateTime invalidEndDate = startDate.minusDays(1);
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> task.changeEndDate(invalidEndDate)
-        );
-    }
 
     @Test
     void shouldRejectScheduledDateBeforeStartDate() {
@@ -543,14 +518,13 @@ class TaskModelTest {
     }
 
     @Test
-    void shouldRejectScheduledDateAfterEndDate() {
-        task.changeEndDate(endDate);
-
-        LocalDateTime invalidScheduledDate = endDate.plusDays(1);
+    void shouldRejectStartDateAfterScheduledDate() {
+        LocalDateTime invalidStartDate =
+                task.getTaskScheduledAt().plusDays(1);
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> task.rescheduleTask(invalidScheduledDate)
+                () -> task.changeStartDate(invalidStartDate)
         );
     }
 
@@ -560,18 +534,20 @@ class TaskModelTest {
                 () -> task.rescheduleTask(startDate)
         );
 
-        assertEquals(startDate, task.getRecordScheduledDate());
+        assertEquals(startDate, task.getTaskScheduledAt());
     }
 
     @Test
-    void shouldAllowScheduledDateEqualsEndDate() {
-        task.changeEndDate(endDate);
+    void shouldAllowStartDateEqualsScheduledDate() {
+        LocalDateTime scheduledDate = task.getTaskScheduledAt();
 
         assertDoesNotThrow(
-                () -> task.rescheduleTask(endDate)
+                () -> task.changeStartDate(scheduledDate)
         );
 
-        assertEquals(endDate, task.getRecordScheduledDate());
+        assertEquals(scheduledDate, task.getStartDate());
+
+        assertEquals(scheduledDate, task.getTaskScheduledAt());
     }
 
     @Test
@@ -591,44 +567,49 @@ class TaskModelTest {
     }
 
     @Test
-    void shouldAllowRemovingEndDate() {
-        task.changeEndDate(endDate);
+    void shouldAllowCompletionAfterScheduledDate() {
+        LocalDateTime scheduledDate = startDate.plusHours(1);
 
-        assertNotNull(task.getEndDate());
+        task.rescheduleTask(scheduledDate);
+        task.changeTaskStatus(TaskStatus.DONE);
 
-        task.changeEndDate(null);
+        assertNotNull(task.getTaskCompletedAt());
 
-        assertNull(task.getEndDate());
+        assertTrue(
+                task.getTaskCompletedAt().isAfter(scheduledDate)
+        );
+
+        assertEquals(scheduledDate, task.getTaskScheduledAt());
     }
 
     @Test
     void shouldPreserveDatesWhenInvalidChangeOccurs() {
-        task.changeEndDate(endDate);
-
         LocalDateTime previousStartDate = task.getStartDate();
-        LocalDateTime previousEndDate = task.getEndDate();
-        LocalDateTime previousScheduledDate = task.getRecordScheduledDate();
+        LocalDateTime previousScheduledDate = task.getTaskScheduledAt();
 
         int previousRecordCount = task.getTaskRecords().size();
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> task.changeEndDate(startDate.minusDays(1))
+                () -> task.rescheduleTask(previousStartDate.minusDays(1))
         );
 
         assertEquals(previousStartDate, task.getStartDate());
 
-        assertEquals(previousEndDate, task.getEndDate());
+        assertEquals(previousScheduledDate, task.getTaskScheduledAt());
 
-        assertEquals(
-                previousScheduledDate,
-                task.getRecordScheduledDate()
+        assertEquals(previousRecordCount, task.getTaskRecords().size());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> task.changeStartDate(previousScheduledDate.plusDays(1))
         );
 
-        assertEquals(
-                previousRecordCount,
-                task.getTaskRecords().size()
-        );
+        assertEquals(previousStartDate, task.getStartDate());
+
+        assertEquals(previousScheduledDate, task.getTaskScheduledAt());
+
+        assertEquals(previousRecordCount, task.getTaskRecords().size());
     }
 
 
@@ -636,69 +617,69 @@ class TaskModelTest {
 
     @Test
     void shouldChangeStatusToWaiting() {
-        task.setTaskStatus(TaskStatus.WAITING);
+        task.changeTaskStatus(TaskStatus.WAITING);
 
         assertEquals(TaskStatus.WAITING, task.getTaskStatus());
     }
 
     @Test
     void shouldChangeStatusToPaused() {
-        task.setTaskStatus(TaskStatus.PAUSED);
+        task.changeTaskStatus(TaskStatus.PAUSED);
 
         assertEquals(TaskStatus.PAUSED, task.getTaskStatus());
     }
 
     @Test
     void shouldResumePausedTask() {
-        task.setTaskStatus(TaskStatus.PAUSED);
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.PAUSED);
+        task.changeTaskStatus(TaskStatus.PENDING);
 
         assertEquals(TaskStatus.PENDING, task.getTaskStatus());
     }
 
     @Test
     void shouldClearCompletionDateWhenPaused() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
-        assertNotNull(task.getRecordCompletedAt());
+        assertNotNull(task.getTaskCompletedAt());
 
-        task.setTaskStatus(TaskStatus.PAUSED);
+        task.changeTaskStatus(TaskStatus.PAUSED);
 
-        assertNull(task.getRecordCompletedAt());
+        assertNull(task.getTaskCompletedAt());
     }
 
     @Test
     void shouldClearCompletionDateWhenWaiting() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
-        assertNotNull(task.getRecordCompletedAt());
+        assertNotNull(task.getTaskCompletedAt());
 
-        task.setTaskStatus(TaskStatus.WAITING);
+        task.changeTaskStatus(TaskStatus.WAITING);
 
-        assertNull(task.getRecordCompletedAt());
+        assertNull(task.getTaskCompletedAt());
     }
 
     @Test
     void shouldRegisterNewCompletionDateWhenCompletedAgain() {
         TaskRecordModel firstCompletionRecord =
-                task.setTaskStatus(TaskStatus.DONE);
+                task.changeTaskStatus(TaskStatus.DONE);
 
         LocalDateTime firstCompletionDate =
-                task.getRecordCompletedAt();
+                task.getTaskCompletedAt();
 
         assertNotNull(firstCompletionDate);
 
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.PENDING);
 
-        assertNull(task.getRecordCompletedAt());
+        assertNull(task.getTaskCompletedAt());
 
         LocalDateTime pendingRecordDate =
-                task.getLastRecordCreationDate();
+                task.getTaskUpdatedAt();
 
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
         LocalDateTime secondCompletionDate =
-                task.getRecordCompletedAt();
+                task.getTaskCompletedAt();
 
         assertNotNull(secondCompletionDate);
 
@@ -708,7 +689,7 @@ class TaskModelTest {
 
         assertEquals(
                 firstCompletionDate,
-                firstCompletionRecord.recordCompletedAt()
+                firstCompletionRecord.taskCompletedAt()
         );
     }
 
@@ -729,10 +710,10 @@ class TaskModelTest {
 
     @Test
     void shouldPreserveChronologicalOrderOfRecords() {
-        task.setTaskStatus(TaskStatus.DONE);
-        task.setTaskStatus(TaskStatus.PENDING);
+        task.changeTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.PENDING);
         task.rescheduleTask(startDate.plusDays(4));
-        task.changeEndDate(endDate);
+        task.changeStartDate(startDate.plusHours(1));
 
         List<TaskRecordModel> records = task.getTaskRecords();
 
@@ -751,9 +732,9 @@ class TaskModelTest {
 
     @Test
     void shouldRegisterCompletionDateAtOrAfterTaskCreation() {
-        task.setTaskStatus(TaskStatus.DONE);
+        task.changeTaskStatus(TaskStatus.DONE);
 
-        LocalDateTime completionDate = task.getRecordCompletedAt();
+        LocalDateTime completionDate = task.getTaskCompletedAt();
 
         assertNotNull(completionDate);
 
