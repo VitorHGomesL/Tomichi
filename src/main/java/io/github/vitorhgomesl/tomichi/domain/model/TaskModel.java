@@ -10,21 +10,38 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
-// @Setter -- lembrar de criar os setters individualmente
+/**
+ * Represents a task assigned to a performer.
+ *
+ * <p>Manages task configuration, execution state and execution history.
+ * Changes to the execution state generate new historical records,
+ * preserving previously registered states.</p>
+ *
+ * <p>The current execution state is obtained from the latest record.
+ * Configuration changes are applied directly to the task without
+ * generating new historical records.</p>
+ *
+ * @see TaskRecordModel
+ * @see UserPerformerModel
+ * @see TaskStatus
+ * @see TaskFrequency
+ */
 @Getter
 public class TaskModel {
 
     private static final int MAX_TITLE_LENGTH = 100;
     private static final int MAX_DESCRIPTION_LENGTH = 800;
-    //Task Essential Attributes
+
+
+    // Task identity and history
+
     private final TaskId taskId;
     private final UserPerformerModel userPerformer;
     private final List<TaskRecordModel> taskRecords = new LinkedList<>();
     private final LocalDateTime taskCreatedAt;
 
 
-    //Task Adaptative Atributes (TaskRecordAtributes)
+    // Task mutable attributes
 
     private String taskTitle;
     private String taskDescription;
@@ -34,49 +51,32 @@ public class TaskModel {
     private boolean taskSharedWithSupporters;
 
 
-    /*
-    * CONSTRUTOR DA CLASSE TASKMODEL
-    * Recebe como parâmetros:
-    * 1 - Usuário vinculado (userPerformer)
-    * 2 - Título da tarefa (taskTitle)
-    * 3 - Descrição da tarefa (taskDescription)
-    * 4 - Data de ínicio da tarefa (startDate) | (Não é necessariamente a data de criação)
-    *
-    * Define como valores padrões:
-    *
-    * 5 - Id da Task (taskId) | Recebe um UUID para identificação da task, vindo do
-    * metodo default da classe TaskId,
-    *
-    * 6 - Frequência semanal da task (weeklyTaskFrequency) | array vazio, podendo ter
-    *     os valores dos dias da semana, iniciando vazio ( [] )
-    *
-    * 7 - Frequência de realização da task (taskFrequency) | inicia como ONETIME
-    *
-    * 8 - Data de cadastro da tarefa (taskCreatedAt) | recebe o horário em que a classe
-    *     foi criada (LocalDateTime.now())
-    *
-    * 9 - Ativação da task (taskIsActive) | Inicia como ativa por padrão, desativada quando concluida
-    *
-    * 10 - Permissão para compartilhar com os supporters (taskSharedWithSupporters) |
-    *      Inicia falso por privacidade, mudando pra true caso o usuário desejar compartilhar
-    *      com alguem
-    *
-    *
-    * Ao final, o construtor também cria um novo TaskRecordModel, recebendo como valores:
-    *
-    * 11 - Status da Tarefa (taskStatus) | Recebe como valor o status PENDING
-    * 12 - Data de conclusão efetiva da Tarefa (conclusionDate) | Recebe null como valor padrão, sendo alterado somente na conclusão da tarefa
-    * 13 - Data de conclusão estimada da Tarefa (ScheduledDate) | Recebe como valor padrão o dia seguinte
-    * 14 - Data de ínicio da tarefa (StartDate) | Conforme definido no item 4
-    * 15 - Data de fim efetivo da Tar
-    *
-    * */
+    /**
+     * Creates a task and initializes its execution history.
+     *
+     * <p>Tasks are initially active, private and configured
+     * for a single execution. The initial execution status
+     * is {@link TaskStatus#PENDING}.</p>
+     *
+     * <p>If no start date is provided, the current date and time
+     * are used. The initial planned completion date is set to
+     * one day after the start date.</p>
+     *
+     * @param userPerformer the performer responsible for the task
+     * @param taskTitle the task title
+     * @param taskDescription the optional task description
+     * @param startDate the planned start date, or null to use the current time
+     *
+     * @throws NullPointerException if the performer or title is null
+     * @throws IllegalArgumentException if the title or provided description
+     *                                  is blank or exceeds its character limit
+     */
     public TaskModel(
             @NonNull UserPerformerModel userPerformer,
             @NonNull String taskTitle,
             String taskDescription,
             LocalDateTime startDate
-            ) {
+    ) {
         this.userPerformer = userPerformer;
         changeTaskTitle(taskTitle);
 
@@ -84,7 +84,7 @@ public class TaskModel {
             changeTaskDescription(taskDescription);
         }
 
-        if(startDate == null){
+        if (startDate == null) {
             startDate = LocalDateTime.now();
         }
 
@@ -99,97 +99,146 @@ public class TaskModel {
                 TaskStatus.PENDING,
                 startDate.plusDays(1),
                 null,
-                startDate,
-                null
+                startDate
         );
-
     }
-    /*Getter da descrição, dado que está pode ser null
-    * Para demais atributos padronizados foi usado os Getters do lombok
-    * */
+
+
+    // Task configuration getters
+
+    /**
+     * Returns the optional task description.
+     *
+     * @return an Optional containing the description,
+     *         or an empty Optional if no description exists
+     */
     public Optional<String> getTaskDescription() {
         return Optional.ofNullable(taskDescription);
     }
 
-    public LocalDateTime getRecordCompletedAt(){
-        return taskRecords.getLast().taskCompletedAt();
-    }
 
-    /*
-    * Getters de TaskRecodModel
-    * o TaskRecordModel é um mero registro das alterçaões da Task, para o usuário final,
-    * os atributos são da própria task, cada alteração na Task gera um novo TaskRecordModel,
-    * entretanto, como os valores relevantes para as operações são do estado ATUAL da task,
-    * os getters pegam o atributo do último TaskRecordModel disponível, e os setters criam
-    * um novo TaskRecordModel para registrar a alteração.
-    */
+    // Task execution state and history getters
+
+    /**
+     * Returns an unmodifiable snapshot of the task execution history.
+     *
+     * <p>Records are ordered by insertion, from the initial
+     * record to the most recent one.</p>
+     *
+     * @return an unmodifiable list of task records
+     */
     public List<TaskRecordModel> getTaskRecords() {
         return List.copyOf(taskRecords);
     }
 
-   public LocalDateTime getRecordUpdatedAt(){
+    /**
+     * Returns the creation date of the most recent execution record.
+     *
+     * <p>Configuration changes do not affect this date.</p>
+     *
+     * @return the last execution state update date
+     */
+    public LocalDateTime getTaskUpdatedAt() {
         return taskRecords.getLast().recordCreatedAt();
-   }
-
-    public LocalDateTime getRecordScheduledDate(){
-        return taskRecords.getLast().recordScheduledDate();
     }
 
+    /**
+     * Returns the planned completion date of the current execution.
+     *
+     * @return the planned completion date
+     */
+    public LocalDateTime getTaskScheduledAt() {
+        return taskRecords.getLast().taskScheduledAt();
+    }
+
+    /**
+     * Returns the current execution status.
+     *
+     * @return the status of the latest task record
+     */
     public TaskStatus getTaskStatus() {
         return taskRecords.getLast().taskStatus();
     }
 
-    public LocalDateTime getStartDate(){
-       return taskRecords.getLast().taskStartDate();
+    /**
+     * Returns the planned start date of the current execution.
+     *
+     * @return the planned start date
+     */
+    public LocalDateTime getStartDate() {
+        return taskRecords.getLast().taskStartDate();
     }
 
-    public LocalDateTime getEndDate(){
-        return taskRecords.getLast().taskEndDate();
+    /**
+     * Returns the actual completion date of the current execution.
+     *
+     * <p>The actual completion date may differ from the planned
+     * completion date, allowing early or late completion.</p>
+     *
+     * @return the actual completion date, or null if the
+     *         current execution is not completed
+     */
+    public LocalDateTime getTaskCompletedAt() {
+        return taskRecords.getLast().taskCompletedAt();
     }
 
-    public LocalDateTime getTaskCompletedAt(){
-       return taskRecords.getLast().taskCompletedAt();
-    }
 
+    // Execution history management
 
+    /**
+     * Validates and registers a new execution state.
+     *
+     * <p>Each record represents a snapshot of the task execution state.
+     * The newly created record becomes the current execution state,
+     * while all previous records are preserved.</p>
+     *
+     * <p>Record identifiers are generated sequentially based on
+     * the current history size, starting from zero.</p>
+     *
+     * @param status the execution status
+     * @param scheduledAt the planned completion date
+     * @param completedAt the actual completion date, or null if incomplete
+     * @param startDate the planned start date
+     *
+     * @return the newly created task record
+     *
+     * @throws NullPointerException if status, scheduledAt or startDate is null
+     * @throws IllegalArgumentException if the completion date is inconsistent
+     *                                  with the execution status, or if the
+     *                                  planned completion precedes the start date
+     */
     @NonNull
     private TaskRecordModel createRecord(
-            /*Todos os valores de entrada devem ser NonNull, pois no record inicial, ele
-            * já é preenchido com os valores, e a task só pode ser alterada com a criação
-            * de um novo record, que por sua vez toma os valores antigos para o que não foi
-            * recebido (dado que não foi alterado).
-            *
-            * conclusionDate e endDate podem ser Null pois não necessariamente o usuário
-            * precisa as inserir, as demais recebem valores padrão.
-            */
             @NonNull TaskStatus status,
-            @NonNull LocalDateTime scheduledDate,
-            LocalDateTime conclusionDate,
-            @NonNull LocalDateTime startDate,
-            LocalDateTime endDate
+            @NonNull LocalDateTime scheduledAt,
+            LocalDateTime completedAt,
+            @NonNull LocalDateTime startDate
     ) {
-
-        if (endDate != null && endDate.isBefore(startDate)) {
+        if (status == TaskStatus.DONE && completedAt == null) {
             throw new IllegalArgumentException(
-                    "End date cannot be before start date."
+                    "Completed tasks must have a completion date."
             );
         }
 
-        if (scheduledDate.isBefore(startDate) ||
-                (endDate != null && scheduledDate.isAfter(endDate))) {
+        if (status != TaskStatus.DONE && completedAt != null) {
             throw new IllegalArgumentException(
-                    "Scheduled date must be within the task period."
+                    "Only completed tasks can have a completion date."
+            );
+        }
+
+        if (scheduledAt.isBefore(startDate)) {
+            throw new IllegalArgumentException(
+                    "Scheduled date cannot be before start date."
             );
         }
 
         TaskRecordModel record = new TaskRecordModel(
                 taskRecords.size(),
                 status,
-                scheduledDate,
+                scheduledAt,
                 LocalDateTime.now(),
-                conclusionDate,
-                startDate,
-                endDate
+                completedAt,
+                startDate
         );
 
         taskRecords.add(record);
@@ -198,13 +247,26 @@ public class TaskModel {
     }
 
 
-    /*
-    *
-    * Setters do TaskRecordModel (Muito mais "alteradores" do que setters)
-    *
-    * */
-    
-    public TaskRecordModel setTaskStatus(TaskStatus status) {
+    // Task execution state transitions
+
+    /**
+     * Changes the execution status by creating a new historical record.
+     *
+     * <p>Changing the status to {@link TaskStatus#DONE} registers
+     * the current date and time as the actual completion date.</p>
+     *
+     * <p>Changing to any other status clears the current completion
+     * date without modifying previous records.</p>
+     *
+     * @param status the new execution status
+     *
+     * @return the newly created task record
+     *
+     * @throws NullPointerException if the status is null
+     * @throws IllegalStateException if the task already has
+     *                               the requested status
+     */
+    public TaskRecordModel changeTaskStatus(TaskStatus status) {
 
         if (status == getTaskStatus()) {
             throw new IllegalStateException(
@@ -212,61 +274,89 @@ public class TaskModel {
             );
         }
 
-        LocalDateTime conclusionDate = status == TaskStatus.DONE
+        LocalDateTime completedAt = status == TaskStatus.DONE
                 ? LocalDateTime.now()
                 : null;
 
         return createRecord(
                 status,
-                taskRecords.getLast().recordScheduledDate(),
-                conclusionDate,
-                taskRecords.getLast().taskStartDate(),
-                taskRecords.getLast().taskEndDate()
+                getTaskScheduledAt(),
+                completedAt,
+                getStartDate()
         );
     }
 
-    public TaskRecordModel rescheduleTask(LocalDateTime scheduledDate) {
+    /**
+     * Changes the planned completion date of the current execution.
+     *
+     * <p>Creates a new historical record while preserving
+     * the remaining execution state attributes.</p>
+     *
+     * @param scheduledAt the new planned completion date
+     *
+     * @return the newly created task record
+     *
+     * @throws NullPointerException if the planned completion date is null
+     * @throws IllegalArgumentException if the planned completion date
+     *                                  is before the start date
+     */
+    public TaskRecordModel rescheduleTask(LocalDateTime scheduledAt) {
 
         return createRecord(
                 getTaskStatus(),
-                scheduledDate,
-                taskRecords.getLast().taskCompletedAt(),
-                taskRecords.getLast().taskStartDate(),
-                taskRecords.getLast().taskEndDate()
+                scheduledAt,
+                getTaskCompletedAt(),
+                getStartDate()
         );
     }
 
-    public TaskRecordModel changeStartDate(LocalDateTime startDate){
+    /**
+     * Changes the planned start date of the current execution.
+     *
+     * <p>Creates a new historical record while preserving
+     * the remaining execution state attributes.</p>
+     *
+     * @param startDate the new planned start date
+     *
+     * @return the newly created task record
+     *
+     * @throws NullPointerException if the start date is null
+     * @throws IllegalArgumentException if the new start date
+     *                                  is after the planned completion date
+     */
+    public TaskRecordModel changeStartDate(LocalDateTime startDate) {
 
         return createRecord(
                 getTaskStatus(),
-                taskRecords.getLast().recordScheduledDate(),
-                taskRecords.getLast().taskCompletedAt(),
-                startDate,
-                taskRecords.getLast().taskEndDate()
-                );
-    }
-
-    public TaskRecordModel changeEndDate(LocalDateTime endDate){
-
-        return createRecord(
-                getTaskStatus(),
-                taskRecords.getLast().recordScheduledDate(),
-                taskRecords.getLast().taskCompletedAt(),
-                taskRecords.getLast().taskStartDate(),
-                endDate
+                getTaskScheduledAt(),
+                getTaskCompletedAt(),
+                startDate
         );
     }
 
-    public boolean isActive(){
-       return this.taskIsActive;
+
+    // Task configuration management
+
+    public boolean isActive() {
+        return this.taskIsActive;
     }
 
-    public void changeTaskTitle(@NonNull String newTitle){
+    /**
+     * Changes the task title after normalization and validation.
+     *
+     * <p>Leading and trailing whitespace is removed before validation.</p>
+     *
+     * @param newTitle the new task title
+     *
+     * @throws NullPointerException if the title is null
+     * @throws IllegalArgumentException if the title is blank
+     *                                  or exceeds 100 characters
+     */
+    public void changeTaskTitle(@NonNull String newTitle) {
 
         newTitle = newTitle.strip();
 
-        if (newTitle.isBlank()){
+        if (newTitle.isBlank()) {
             throw new IllegalArgumentException(
                     "Task title cannot be blank."
             );
@@ -280,15 +370,24 @@ public class TaskModel {
 
         this.taskTitle = newTitle;
     }
-    /*
-    * o metodo changeTaskDescription deve ser chamado unicamente quando uma descrição
-    * vier a ser inserida, por isso possui validações contra entradas null ou em branco.
-    * */
-    public void changeTaskDescription(@NonNull String newDescription){
+
+    /**
+     * Changes the task description after normalization and validation.
+     *
+     * <p>Leading and trailing whitespace is removed before validation.
+     * To remove the current description, use {@link #removeDescription()}.</p>
+     *
+     * @param newDescription the new task description
+     *
+     * @throws NullPointerException if the description is null
+     * @throws IllegalArgumentException if the description is blank
+     *                                  or exceeds 800 characters
+     */
+    public void changeTaskDescription(@NonNull String newDescription) {
 
         newDescription = newDescription.strip();
 
-        if (newDescription.isBlank()){
+        if (newDescription.isBlank()) {
             throw new IllegalArgumentException(
                     "Task description cannot be blank."
             );
@@ -303,27 +402,52 @@ public class TaskModel {
         this.taskDescription = newDescription;
     }
 
-    public void removeDescription(){
+    /**
+     * Removes the current task description.
+     */
+    public void removeDescription() {
         this.taskDescription = null;
     }
 
-    public void activateTask(){
+    /**
+     * Activates the task without changing its execution status or history.
+     */
+    public void activateTask() {
         this.taskIsActive = true;
     }
 
-    public void deactivateTask(){
+    /**
+     * Deactivates the task without changing its execution status or history.
+     */
+    public void deactivateTask() {
         this.taskIsActive = false;
     }
 
-    public void shareWithSupporters(){
+    /**
+     * Enables the task sharing configuration for supporters.
+     */
+    public void shareWithSupporters() {
         this.taskSharedWithSupporters = true;
     }
 
-    public void makePrivate(){
+    /**
+     * Disables the task sharing configuration for supporters.
+     */
+    public void makePrivate() {
         this.taskSharedWithSupporters = false;
     }
 
-    public void changeFrequency(TaskFrequency newFrequency){
+    /**
+     * Changes the task execution frequency.
+     *
+     * <p>This operation does not generate new occurrences
+     * or modify the existing execution history.</p>
+     *
+     * @param newFrequency the new execution frequency
+     *
+     * @throws NullPointerException if the frequency is null
+     */
+    public void changeFrequency(@NonNull TaskFrequency newFrequency) {
         this.taskFrequency = newFrequency;
     }
 

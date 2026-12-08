@@ -7,10 +7,9 @@ import java.time.LocalDateTime;
 public record TaskRecordModel(
     int recordId,
     TaskStatus taskStatus,
-    LocalDateTime recordScheduledDate,
+    LocalDateTime taskScheduledAt,
     LocalDateTime recordCreatedAt,
     LocalDateTime taskCompletedAt,
-    LocalDateTime taskStartDate,
-    LocalDateTime taskEndDate
+    LocalDateTime taskStartDate
 ){
 }
