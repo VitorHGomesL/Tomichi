@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.application.dto;
+package io.github.vitorhgomesl.tomichi.application.output;
 
 import io.github.vitorhgomesl.tomichi.domain.model.TaskModel;
 import io.github.vitorhgomesl.tomichi.domain.model.TaskRecordModel;

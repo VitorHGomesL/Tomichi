@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface TaskRepository {
     TaskModel save(TaskModel task);
-    List<TaskModel> FindAll();
+    List<TaskModel> findAll();
     Optional<TaskModel> findById(TaskId id);
     void delete(TaskId id);
 }

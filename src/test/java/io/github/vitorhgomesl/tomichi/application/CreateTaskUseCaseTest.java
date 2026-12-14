@@ -1,19 +1,17 @@
 package io.github.vitorhgomesl.tomichi.application;
 
-import io.github.vitorhgomesl.tomichi.application.dto.TaskOutput;
 import io.github.vitorhgomesl.tomichi.application.input.CreateTaskInput;
+import io.github.vitorhgomesl.tomichi.application.output.TaskOutput;
 import io.github.vitorhgomesl.tomichi.domain.TaskRepository;
 import io.github.vitorhgomesl.tomichi.domain.model.TaskModel;
 import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;
-import io.github.vitorhgomesl.tomichi.infrastructure.repository.InMemoryTaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,6 +52,7 @@ class CreateTaskUseCaseTest {
 
         when(repository.save(any(TaskModel.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
 
 
         //when

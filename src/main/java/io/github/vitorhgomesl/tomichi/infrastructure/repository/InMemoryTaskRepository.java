@@ -18,7 +18,7 @@ public class InMemoryTaskRepository implements TaskRepository {
     }
 
     @Override
-    public List<TaskModel> FindAll() {
+    public List<TaskModel> findAll() {
         return new ArrayList<>(storage.values());
     }
 
