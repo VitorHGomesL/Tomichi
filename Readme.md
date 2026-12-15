@@ -1,283 +1,891 @@
 # Tomichi
 
-O **Tomichi** é um projeto de gerenciamento de tarefas e hábitos desenvolvido em Java. Seu objetivo é ajudar usuários a organizar atividades, construir rotinas e acompanhar seu progresso.
+![Java](https://img.shields.io/badge/Java-25-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen)
+![Maven](https://img.shields.io/badge/Maven-Build-red)
+![JUnit](https://img.shields.io/badge/JUnit-5-green)
+![Mockito](https://img.shields.io/badge/Mockito-Testing-green)
+![License](https://img.shields.io/badge/License-GPLv3-blue)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
 
-A proposta inclui o acompanhamento por **supporters**: pessoas autorizadas pelo usuário a visualizar suas atividades compartilhadas, preservando a privacidade das demais tarefas.
+## Sobre o projeto
 
-> **Status:** em desenvolvimento. O projeto possui regras de domínio, casos de uso para gerenciamento de tarefas, armazenamento em memória e testes unitários. A execução principal disponibiliza uma CLI de usuários. A API REST é a próxima etapa.
+O **Tomichi** é uma aplicação de gerenciamento de tarefas e hábitos desenvolvida em Java, com foco na organização pessoal, construção de rotinas e acompanhamento do progresso individual.
+
+Seu principal diferencial é a proposta de acompanhamento por pessoas de confiança, denominadas **supporters**, que poderão acompanhar atividades e hábitos compartilhados voluntariamente pelo usuário.
+
+O projeto está sendo desenvolvido com foco em:
+
+- Arquitetura de software sustentável.
+- Separação de responsabilidades.
+- Modelagem de domínio.
+- Qualidade e manutenção de código.
+- Testes automatizados.
+- Segurança e privacidade.
+- Evolução incremental da aplicação.
+
+> O Tomichi está em desenvolvimento ativo. Atualmente, possui uma camada de domínio funcional, 15 casos de uso para gerenciamento de tarefas, persistência em memória e testes unitários. A implementação da API REST está planejada para as próximas etapas.
+
+---
 
 ## Proposta do produto
 
-O Tomichi trabalha com dois papéis:
+O Tomichi trabalha com dois papéis principais.
 
 | Papel | Responsabilidade |
 |---|---|
-| **Performer** | Criar, organizar e realizar suas atividades |
-| **Supporter** | Acompanhar atividades cujo compartilhamento tenha sido autorizado |
+| Performer | Criar, organizar e realizar atividades e hábitos. |
+| Supporter | Acompanhar atividades cujo compartilhamento tenha sido autorizado pelo performer. |
 
-A proposta permite que um performer tenha vários supporters e que um supporter acompanhe vários performers.
+A proposta permite que um performer possua múltiplos supporters e que um supporter acompanhe diferentes performers.
 
-As classes iniciais desses papéis e do relacionamento já existem. A gestão dos vínculos e as regras de autorização ainda serão implementadas.
+O compartilhamento deverá respeitar as configurações individuais de privacidade de cada tarefa.
 
-## Funcionalidades implementadas
+As entidades iniciais desses papéis e seus relacionamentos já estão presentes no domínio. A gestão dos vínculos e o controle efetivo de acesso serão implementados posteriormente.
 
-### Tarefas
+---
 
-- Criação de tarefas com performer, título, descrição opcional e início planejado.
-- Listagem, consulta por identificador e exclusão em memória.
-- Atualização parcial de status, início e prazo planejado.
-- Alteração de título e descrição diretamente pelo modelo.
-- Ativação e desativação de tarefas.
-- Configuração de visibilidade privada ou compartilhada.
-- Configuração do tipo de frequência.
-- Histórico das alterações de estado e datas.
-- Validação de título, descrição e consistência entre início e prazo.
-- Registro da conclusão efetiva, permitindo execução antecipada ou atrasada.
+## Funcionalidades
 
-As operações de tarefas estão disponíveis por chamadas Java aos modelos e casos de uso. Ainda não existem rotas HTTP nem menu de tarefas na CLI.
+### Gerenciamento de tarefas
 
-### Usuários
+- [x] Criação de tarefas.
+- [x] Consulta por identificador.
+- [x] Listagem de tarefas.
+- [x] Exclusão de tarefas.
+- [x] Alteração de título.
+- [x] Alteração de descrição.
+- [x] Remoção de descrição.
+- [x] Alteração de status.
+- [x] Alteração da data de início.
+- [x] Reagendamento do prazo planejado.
+- [x] Ativação e desativação de tarefas.
+- [x] Configuração de frequência.
+- [x] Configuração de compartilhamento.
+- [x] Configuração de privacidade.
+- [x] Histórico de alterações de execução.
+- [x] Registro da conclusão efetiva.
+- [ ] Configuração dos dias de recorrência.
+- [ ] Geração automática de novas ocorrências.
+- [ ] Indicadores de desempenho.
 
-A interface de terminal permite:
+### Gerenciamento de usuários
 
-- Cadastrar performers.
-- Consultar usuários pelo username.
-- Atualizar username e e-mail.
-- Excluir usuários.
-- Listar os usuários cadastrados.
+Atualmente, uma interface provisória de terminal permite:
 
-Os dados são armazenados em memória e são perdidos quando a aplicação é encerrada.
+- Cadastro de performers.
+- Consulta de usuários pelo username.
+- Atualização de username e e-mail.
+- Exclusão de usuários.
+- Listagem de usuários cadastrados.
 
-## Funcionalidades parcialmente implementadas
+O gerenciamento de usuários ainda será migrado para a arquitetura de casos de uso utilizada pelas tarefas.
 
-| Recurso | Situação atual |
-|---|---|
-| Recorrência | Existem os tipos de frequência, mas novos ciclos ainda não são gerados |
-| Frequência semanal | Existe o campo de dias da semana, ainda sem operação de configuração |
-| Frequência mensal | Existe o tipo `MONTHLY`, ainda sem configuração de dias do mês |
-| Compartilhamento | A tarefa possui uma marca de visibilidade, mas ainda não há controle de acesso |
-| Vínculos entre usuários | Existe o modelo do relacionamento, ainda sem operações de gestão |
-| Integração com Spring | Existem componentes anotados, mas a inicialização atual ainda monta a CLI manualmente |
+### Compartilhamento e acompanhamento
 
-## Modelagem
+- [x] Modelagem inicial de performers e supporters.
+- [x] Modelagem do relacionamento entre usuários.
+- [x] Configuração de tarefas privadas e compartilhadas.
+- [ ] Gerenciamento de vínculos entre usuários.
+- [ ] Convites para supporters.
+- [ ] Aceitação e remoção de vínculos.
+- [ ] Controle de acesso às tarefas compartilhadas.
+- [ ] Acompanhamento do progresso.
+- [ ] Notificações.
 
-| Classe | Responsabilidade |
-|---|---|
-| `UserModel` | Dados comuns dos usuários |
-| `UserPerformerModel` | Representação de quem realiza as atividades |
-| `UserSupporterModel` | Representação de quem acompanha as atividades |
-| `SupportRelationshipModel` | Representação do vínculo entre performer e supporter |
-| `TaskModel` | Configuração da tarefa e aplicação das regras de negócio |
-| `TaskRecordModel` | Registro dos valores de execução em determinado momento |
-| `TaskId` | Identificador de tarefa baseado em UUID |
+As configurações de compartilhamento já existem, mas ainda não representam um sistema completo de autorização.
 
-### Tarefa e histórico
-
-A `TaskModel` mantém a configuração da tarefa e uma lista de `TaskRecordModel`.
-
-Cada alteração de status, início ou prazo gera um novo registro. Os registros anteriores são preservados, e o último representa o estado atual da execução.
-
-Cada registro contém:
-
-- Identificador sequencial dentro da tarefa.
-- Status.
-- Início planejado.
-- Prazo planejado.
-- Data de criação do registro.
-- Data de conclusão efetiva, quando houver.
-
-O histórico retornado pelo modelo não permite alteração externa da lista.
-
-**Na implementação atual, os registros representam mudanças de estado.** Eles ainda não identificam separadamente cada ocorrência de um hábito recorrente.
-
-### Status
-
-| Status | Significado |
-|---|---|
-| `PENDING` | Aguardando execução |
-| `DONE` | Concluída |
-| `WAITING` | Aguardando uma ação externa |
-| `PAUSED` | Temporariamente pausada |
-
-Ao concluir uma tarefa, o horário atual é registrado como conclusão. Ao mudar para outro status, a conclusão do estado atual é removida, preservando os registros anteriores.
-
-### Frequências
-
-| Frequência | Finalidade prevista |
-|---|---|
-| `ONETIME` | Execução única |
-| `DAILY` | Recorrência diária |
-| `WEEKLY` | Recorrência em dias selecionados da semana |
-| `MONTHLY` | Recorrência em dias selecionados do mês |
-
-Atualmente, alterar a frequência modifica apenas a configuração. A geração automática de ocorrências será implementada posteriormente.
+---
 
 ## Arquitetura
 
-O projeto está organizado em camadas.
+O Tomichi utiliza uma arquitetura em camadas, incorporando princípios de Clean Architecture e Domain-Driven Design (DDD).
 
-Os caminhos abaixo são relativos a `src/main/java/io/github/vitorhgomesl/tomichi/`.
+A organização busca manter as regras de negócio independentes dos detalhes de infraestrutura e das interfaces externas.
 
-| Caminho | Responsabilidade |
+### Princípios utilizados
+
+| Conceito | Aplicação |
 |---|---|
-| `application/` | Casos de uso de tarefas |
-| `application/input/` | Dados de entrada dos casos de uso |
-| `application/output/` | Dados de saída da aplicação |
-| `domain/model/` | Modelos e regras de negócio |
-| `domain/enums/` | Status e frequências |
-| `domain/exception/` | Exceções específicas do domínio |
-| `domain/TaskId.java` | Identidade das tarefas |
-| `domain/TaskRepository.java` | Contrato de armazenamento de tarefas |
-| `domain/interfaces/` | CLI provisória e seu contrato |
-| `infrastructure/repository/` | Implementações de armazenamento em memória |
-| `Main.java` | Entrada atual da aplicação |
+| Layered Architecture | Separação entre domínio, aplicação e infraestrutura. |
+| Clean Architecture | Independência do domínio em relação aos detalhes externos. |
+| Domain-Driven Design | Modelagem orientada às regras de negócio. |
+| Single Responsibility Principle | Separação das responsabilidades das classes. |
+| Dependency Injection | Dependências recebidas pelo construtor. |
+| Repository Pattern | Abstração dos mecanismos de persistência. |
+| Use Case Pattern | Isolamento das operações da aplicação. |
+| DTO Pattern | Representações específicas de entrada e saída. |
+| Encapsulation | Proteção do estado interno dos modelos. |
 
-### Casos de uso
+Esses princípios são adotados de maneira incremental, conforme as necessidades do projeto.
 
-| Classe | Operação |
+### Estrutura de diretórios
+
+Estrutura simplificada dos principais pacotes:
+
+```text
+src/
+├── main/
+│   └── java/
+│       └── io.github.vitorhgomesl.tomichi/
+│           │
+│           ├── application/
+│           │   └── task/
+│           │       ├── input/
+│           │       ├── output/
+│           │       └── usecase/
+│           │           ├── configuration/
+│           │           ├── creation/
+│           │           ├── execution/
+│           │           ├── lifecycle/
+│           │           ├── query/
+│           │           └── sharing/
+│           │
+│           ├── domain/
+│           │   ├── enums/
+│           │   ├── exception/
+│           │   ├── interfaces/
+│           │   ├── model/
+│           │   ├── TaskId.java
+│           │   └── TaskRepository.java
+│           │
+│           ├── infrastructure/
+│           │   └── repository/
+│           │
+│           └── Main.java
+│
+└── test/
+    └── java/
+        └── io.github.vitorhgomesl.tomichi/
+            ├── application/
+            ├── infrastructure/
+            └── model/
+```
+
+### Camada de domínio
+
+Responsável pela representação das entidades, estados e regras de negócio.
+
+O domínio concentra comportamentos como:
+
+- Validação de atributos.
+- Transições de estado.
+- Consistência entre datas.
+- Gerenciamento do histórico.
+- Configuração das tarefas.
+- Identificação das entidades.
+
+As regras de tarefas são executadas pelo domínio, evitando sua duplicação nos casos de uso.
+
+### Camada de aplicação
+
+Responsável por coordenar as operações do sistema.
+
+Os casos de uso possuem responsabilidades específicas e são organizados de acordo com o comportamento que representam.
+
+Em geral, uma operação de atualização segue o fluxo:
+
+1. Receber e validar os dados de entrada.
+2. Recuperar a tarefa pelo repositório.
+3. Executar a operação de domínio.
+4. Persistir o estado atualizado.
+5. Converter o resultado em um DTO de saída.
+
+### Camada de infraestrutura
+
+Responsável pelas implementações concretas dos mecanismos de armazenamento.
+
+Atualmente, a persistência é realizada em memória.
+
+A utilização de contratos de repositório permite evoluir para um banco de dados relacional sem concentrar detalhes de persistência nas regras de negócio.
+
+---
+
+## Casos de uso
+
+A camada de aplicação possui atualmente **15 UseCases**, distribuídos em seis grupos funcionais.
+
+### Creation
+
+Responsável pela criação de tarefas.
+
+| UseCase | Operação |
 |---|---|
-| `CreateTaskUseCase` | Criar tarefa |
-| `GetTasksUseCase` | Listar tarefas |
-| `GetTaskByIdUseCase` | Consultar tarefa pelo identificador |
-| `UpdateTaskUseCase` | Atualizar status e datas |
-| `DeleteTaskUseCase` | Excluir tarefa |
+| CreateTaskUseCase | Criar uma nova tarefa. |
 
-Os casos de uso recebem `TaskRepository` pelo construtor. A implementação atual é `InMemoryTaskRepository`, que utiliza um `HashMap`.
+### Configuration
 
-Essa separação permite usar um repositório simulado nos testes e implementar persistência em banco posteriormente.
+Responsável pelas configurações gerais da tarefa.
 
-### Fluxo de criação de uma tarefa
+| UseCase | Operação |
+|---|---|
+| ChangeTaskTitleUseCase | Alterar o título. |
+| ChangeTaskDescriptionUseCase | Alterar a descrição. |
+| RemoveTaskDescriptionUseCase | Remover a descrição. |
+| ChangeTaskFrequencyUseCase | Alterar a frequência. |
 
-1. O chamador fornece um `CreateTaskInput`.
-2. O `CreateTaskUseCase` constrói uma `TaskModel`.
-3. O modelo valida os dados e cria o primeiro registro do histórico.
-4. O caso de uso solicita o armazenamento ao `TaskRepository`.
-5. A tarefa salva é convertida em `TaskOutput`.
-6. A saída é devolvida ao chamador.
+### Execution
 
-A CLI atual possui um fluxo independente: recebe os dados do terminal e utiliza `UserDAO` para gerenciar usuários.
+Responsável pelas alterações do estado de execução.
+
+| UseCase | Operação |
+|---|---|
+| ChangeTaskStatusUseCase | Alterar o status atual. |
+| ChangeTaskStartDateUseCase | Alterar a data de início. |
+| RescheduleTaskUseCase | Alterar o prazo planejado. |
+
+### Lifecycle
+
+Responsável pelo ciclo de vida das tarefas.
+
+| UseCase | Operação |
+|---|---|
+| ActivateTaskUseCase | Ativar uma tarefa. |
+| DeactivateTaskUseCase | Desativar uma tarefa. |
+| DeleteTaskUseCase | Excluir uma tarefa. |
+
+### Query
+
+Responsável pelas operações de consulta.
+
+| UseCase | Operação |
+|---|---|
+| GetTaskByIdUseCase | Consultar uma tarefa pelo identificador. |
+| GetTasksUseCase | Listar as tarefas armazenadas. |
+
+### Sharing
+
+Responsável pelas configurações de compartilhamento.
+
+| UseCase | Operação |
+|---|---|
+| ShareTaskWithSupportersUseCase | Habilitar o compartilhamento. |
+| MakeTaskPrivateUseCase | Tornar a tarefa privada. |
+
+### Decisão arquitetural
+
+A utilização de casos de uso específicos permite que operações distintas evoluam independentemente.
+
+Essa abordagem favorece:
+
+- Testes unitários isolados.
+- Facilidade de manutenção.
+- Clareza das operações de negócio.
+- Evolução independente das funcionalidades.
+- Identificação das dependências de cada operação.
+- Implementação futura de regras específicas de autorização.
+
+Embora essa estratégia aumente a quantidade de classes, a organização por grupos funcionais facilita a navegação pelo código.
+
+---
+
+## Fluxo de dados
+
+### Fluxo atual
+
+```mermaid
+flowchart TD
+    A[Chamador] --> B[Input DTO]
+    B --> C[UseCase]
+    C --> D[TaskRepository]
+    D --> E[TaskModel]
+    C --> E
+    E --> F[Regras de negócio]
+    F --> G[Estado atualizado]
+    G --> C
+    C --> H[Persistência]
+    H --> I[Output DTO]
+    I --> J[Chamador]
+```
+
+### Fluxo planejado para a API REST
+
+```mermaid
+flowchart TD
+    A[Cliente HTTP] --> B[Controller]
+    B --> C[Input DTO]
+    C --> D[UseCase]
+    D --> E[Domain Model]
+    D --> F[Repository Interface]
+    F --> G[Repository Implementation]
+    G --> H[(Database)]
+    D --> I[Output DTO]
+    I --> B
+    B --> J[HTTP Response]
+```
+
+A segunda representação corresponde à arquitetura planejada. Controllers, endpoints HTTP e banco de dados ainda não estão implementados.
+
+---
+
+## Injeção de dependências
+
+Os casos de uso recebem suas dependências pelo construtor.
+
+Exemplo:
+
+```java
+public class ChangeTaskStatusUseCase {
+
+    private final TaskRepository repository;
+
+    public ChangeTaskStatusUseCase(TaskRepository repository) {
+        this.repository = repository;
+    }
+}
+```
+
+O caso de uso depende do contrato `TaskRepository`, e não diretamente da implementação `InMemoryTaskRepository`.
+
+Isso permite substituir o mecanismo de armazenamento sem modificar o comportamento principal do caso de uso.
+
+Também possibilita a utilização de dependências simuladas durante os testes unitários com Mockito.
+
+Os casos de uso estão anotados com `@Service`, preparando sua integração com o mecanismo de injeção de dependências do Spring.
+
+A inicialização atual da aplicação, entretanto, ainda utiliza uma CLI construída manualmente.
+
+---
+
+## Data Transfer Objects
+
+A camada de aplicação utiliza DTOs para representar os dados recebidos e retornados por seus casos de uso.
+
+### Inputs
+
+Os DTOs de entrada representam os dados necessários para uma determinada operação.
+
+Exemplo:
+
+```java
+public record ChangeTaskStatusInput(
+        @NonNull TaskId taskId,
+        @NonNull TaskStatus taskStatus
+) {
+}
+```
+
+A utilização de inputs específicos permite estabelecer os atributos obrigatórios de cada operação.
+
+Operações que necessitam somente do identificador da tarefa podem receber diretamente um `TaskId`, evitando DTOs desnecessários.
+
+### Outputs
+
+Atualmente, existem duas representações principais de saída.
+
+| DTO | Responsabilidade |
+|---|---|
+| TaskOutput | Representação geral de uma tarefa. |
+| TaskRecordOutput | Representação de um registro de execução. |
+
+As alterações de configuração retornam `TaskOutput`, enquanto as operações relacionadas ao estado de execução retornam `TaskRecordOutput`.
+
+A conversão entre os modelos de domínio e os DTOs utiliza métodos estáticos de mapeamento:
+
+```java
+TaskOutput.from(task);
+```
+
+```java
+TaskRecordOutput.from(record);
+```
+
+A separação permite evoluir os contratos de saída independentemente dos modelos internos.
+
+O isolamento completo das representações de domínio nos DTOs será refinado antes da exposição da API REST.
+
+---
+
+## Modelagem de domínio
+
+### Principais classes
+
+| Classe | Responsabilidade |
+|---|---|
+| UserModel | Representação dos dados comuns dos usuários. |
+| UserPerformerModel | Representação de quem realiza as atividades. |
+| UserSupporterModel | Representação de quem acompanha as atividades. |
+| SupportRelationshipModel | Representação do relacionamento entre usuários. |
+| TaskModel | Configuração, estado e regras de negócio das tarefas. |
+| TaskRecordModel | Registro imutável do estado de execução. |
+| TaskId | Identificação das tarefas baseada em UUID. |
+| TaskRepository | Contrato de persistência das tarefas. |
+
+### TaskModel
+
+A `TaskModel` atua como raiz do agregado responsável pelo gerenciamento da tarefa e de seu histórico.
+
+Suas responsabilidades incluem:
+
+- Controle da identidade da tarefa.
+- Gerenciamento dos registros de execução.
+- Validação de título e descrição.
+- Controle de status.
+- Validação de datas.
+- Configuração de frequência.
+- Ativação e desativação.
+- Configuração de privacidade.
+- Preservação do histórico.
+
+As alterações são realizadas por métodos de domínio específicos, evitando a utilização indiscriminada de setters.
+
+### TaskRecordModel
+
+O `TaskRecordModel` representa um estado de execução registrado em determinado momento.
+
+É implementado utilizando um `record` Java, garantindo a imutabilidade de seus componentes.
+
+Cada registro contém:
+
+| Atributo | Responsabilidade |
+|---|---|
+| recordId | Identificador sequencial dentro da tarefa. |
+| taskStatus | Status registrado. |
+| taskScheduledAt | Prazo planejado de conclusão. |
+| recordCreatedAt | Data de criação do registro. |
+| taskCompletedAt | Data efetiva de conclusão, quando existente. |
+| taskStartDate | Data planejada de início. |
+
+### Histórico de execução
+
+O Tomichi preserva os estados anteriores de uma tarefa.
+
+Em vez de sobrescrever um registro existente, alterações relacionadas à execução geram novos registros.
+
+```mermaid
+flowchart LR
+    A[Record 0: PENDING] --> B[Record 1: PAUSED]
+    B --> C[Record 2: PENDING]
+    C --> D[Record 3: DONE]
+```
+
+Nesse exemplo, todos os estados anteriores são preservados.
+
+O registro mais recente representa o estado atual da tarefa.
+
+Alterações como título, descrição, frequência e compartilhamento modificam diretamente a configuração da tarefa, sem gerar novos registros de execução.
+
+Essa estratégia estabelece uma base para futuras funcionalidades de acompanhamento e análise de progresso.
+
+Atualmente, os registros representam mudanças de estado. A modelagem de ocorrências individuais de hábitos recorrentes ainda será desenvolvida.
+
+### Encapsulamento do histórico
+
+A lista interna de registros não pode ser modificada diretamente por meio do getter.
+
+```java
+public List<TaskRecordModel> getTaskRecords() {
+    return List.copyOf(taskRecords);
+}
+```
+
+Dessa forma, as alterações devem ocorrer por meio dos comportamentos definidos pelo domínio.
+
+---
+
+## Regras de negócio
+
+### Título
+
+- Obrigatório.
+- Não pode estar vazio.
+- Possui limite de 100 caracteres.
+- Espaços excedentes no início e no final são removidos.
+
+### Descrição
+
+- Opcional.
+- Possui limite de 800 caracteres.
+- Quando informada, não pode estar vazia.
+- Pode ser removida por uma operação específica.
+
+### Datas
+
+- O prazo planejado não pode anteceder a data de início.
+- A data de conclusão efetiva é registrada quando a tarefa recebe o status `DONE`.
+- A conclusão pode ocorrer antes ou depois do prazo planejado.
+- Alterações de datas preservam os registros anteriores.
+
+### Estado inicial
+
+Uma tarefa recém-criada possui:
+
+- Status `PENDING`.
+- Frequência `ONETIME`.
+- Configuração ativa.
+- Visibilidade privada.
+- Primeiro registro de execução.
+- Prazo inicial de um dia após a data de início.
+
+Caso a data de início não seja informada, a data e hora atuais são utilizadas.
+
+---
+
+## Status das tarefas
+
+| Status | Descrição |
+|---|---|
+| PENDING | Aguardando execução. |
+| DONE | Concluída. |
+| WAITING | Aguardando uma ação ou condição externa. |
+| PAUSED | Temporariamente pausada. |
+
+Alterar uma tarefa para `DONE` registra sua conclusão efetiva.
+
+Ao alterar o status para outro valor, a conclusão do estado atual é removida, sem modificar os registros históricos.
+
+Uma tentativa de alterar uma tarefa para o status que ela já possui é rejeitada pelo domínio.
+
+---
+
+## Frequências
+
+| Frequência | Comportamento previsto |
+|---|---|
+| ONETIME | Execução única. |
+| DAILY | Recorrência diária. |
+| WEEKLY | Recorrência semanal. |
+| MONTHLY | Recorrência mensal. |
+
+A configuração do tipo de frequência já está disponível por meio de um caso de uso específico.
+
+O mecanismo responsável pela geração automática de ocorrências, configuração de dias e transição entre ciclos ainda será implementado.
+
+---
+
+## Persistência
+
+Atualmente, o armazenamento de tarefas é realizado pelo `InMemoryTaskRepository`.
+
+A implementação utiliza:
+
+```java
+Map<TaskId, TaskModel>
+```
+
+As operações são definidas pelo contrato `TaskRepository`.
+
+| Método | Responsabilidade |
+|---|---|
+| save | Armazenar ou atualizar uma tarefa. |
+| findById | Recuperar uma tarefa pelo identificador. |
+| findAll | Recuperar as tarefas armazenadas. |
+| delete | Excluir uma tarefa. |
+
+Os casos de uso de atualização persistem explicitamente o agregado após executar as alterações de domínio.
+
+Os dados armazenados em memória são perdidos quando a aplicação é encerrada.
+
+A implementação futura utilizará PostgreSQL e Spring Data JPA.
+
+---
+
+## Tratamento de exceções
+
+O projeto utiliza exceções específicas para representar determinadas situações de negócio.
+
+| Exceção | Responsabilidade |
+|---|---|
+| TaskNotFoundException | Representar uma tarefa inexistente. |
+| UserNotFoundException | Representar um usuário inexistente. |
+| IllegalArgumentException | Representar argumentos incompatíveis com as regras de negócio. |
+| IllegalStateException | Representar operações incompatíveis com o estado atual. |
+| NullPointerException | Representar a ausência de atributos obrigatórios protegidos por verificações de nulidade. |
+
+Com a implementação da API REST, será desenvolvida uma estratégia centralizada de tratamento de exceções e conversão para respostas HTTP adequadas.
+
+---
 
 ## Tecnologias
 
 ### Utilizadas atualmente
 
-| Tecnologia | Uso |
+| Tecnologia | Finalidade |
 |---|---|
-| Java 25 | Linguagem principal |
-| Maven | Dependências, compilação e execução de testes |
-| Spring Boot 3.5.16 | Base para integração e evolução da aplicação |
-| Lombok | Geração de getters e verificações de nulidade |
-| JUnit 5 | Testes automatizados |
-| Mockito | Simulação de dependências nos testes |
+| Java 25 | Linguagem principal. |
+| Spring Boot 3.5.16 | Base do framework da aplicação. |
+| Maven | Gerenciamento de dependências e build. |
+| Lombok | Redução de código repetitivo. |
+| JUnit 5 | Testes unitários. |
+| Mockito | Simulação de dependências. |
+| Git | Controle de versão. |
+| GitHub | Hospedagem e gerenciamento do projeto. |
 
-### Planejadas
+### Tecnologias planejadas
 
-- Spring Web para a API REST.
-- Spring Data JPA e PostgreSQL para persistência.
-- Flyway para versionamento do banco.
-- Spring Security para autenticação e autorização.
-- Docker para execução em contêineres.
-- GitHub Actions para integração contínua.
-- AWS para implantação.
+| Tecnologia | Finalidade |
+|---|---|
+| Spring Web | Desenvolvimento da API REST. |
+| Spring Data JPA | Persistência de dados. |
+| PostgreSQL | Banco de dados relacional. |
+| Flyway | Versionamento do banco de dados. |
+| Spring Security | Autenticação e autorização. |
+| OpenAPI / Swagger | Documentação da API. |
+| Docker | Conteinerização. |
+| GitHub Actions | Integração contínua. |
+| AWS | Infraestrutura e implantação. |
 
-## Como executar
+---
 
-### Requisitos
+## Segurança
 
-- JDK 25.
-- Maven instalado.
-- IDE com suporte a projetos Maven, como IntelliJ IDEA.
-- Acesso à internet para baixar dependências ainda não disponíveis localmente.
+A segurança será desenvolvida como parte da evolução arquitetural do projeto.
 
-### Executar a CLI
+Entre os objetivos estão:
 
-1. Abra o projeto na IDE como um projeto Maven.
-2. Aguarde a resolução das dependências.
-3. Configure o SDK do projeto para Java 25.
-4. Execute o método `main` da classe:
+- Autenticação segura.
+- Autorização baseada na identidade do usuário.
+- Verificação de propriedade das tarefas.
+- Controle de acesso dos supporters.
+- Proteção de informações pessoais.
+- Validação de entradas.
+- Tratamento seguro de exceções.
+- Gerenciamento de credenciais e segredos.
+- Prevenção de vulnerabilidades descritas pelo OWASP Top 10.
+- Testes de segurança e autorização.
 
-   `io.github.vitorhgomesl.tomichi.Main`
+Atualmente, os mecanismos completos de autenticação e autorização ainda não estão implementados.
 
-O terminal apresentará o menu de gerenciamento de usuários.
+---
 
-**A execução atual não inicia um servidor HTTP.**
+## Testes automatizados
 
-## Testes
+O Tomichi utiliza JUnit 5 e Mockito para validar os comportamentos da aplicação.
 
-Para executar os testes pelo Maven, utilize na raiz do projeto:
+### Cobertura atual
 
-```bash
-mvn test
-```
-
-A suíte atual possui **62 testes ativos**:
-
-| Classe | Quantidade | Foco |
+| Classe | Testes ativos | Responsabilidade |
 |---|---:|---|
-| `TaskModelTest` | 56 | Inicialização, status, datas, histórico e preservação dos dados |
-| `CreateTaskUseCaseTest` | 1 | Criação e interação com o repositório |
-| `UpdateTaskUseCaseTest` | 5 | Atualização, consistência das datas e tarefa inexistente |
-
-Os testes de aplicação utilizam Mockito para simular `TaskRepository`.
+| TaskModelTest | 56 | Validação das regras de domínio. |
+| CreateTaskUseCaseTest | 1 | Validação da criação de tarefas. |
+| Total | 57 | |
 
 Entre os comportamentos verificados estão:
 
-- Estado inicial da tarefa.
-- Registro e remoção da conclusão.
-- Preservação dos registros anteriores.
-- Proteção da lista de histórico.
-- Rejeição de datas inconsistentes.
-- Conclusão antes ou depois do prazo.
-- Atualização conjunta de início e prazo.
-- Preservação do estado em cenários de falha.
-- Tratamento de tarefa inexistente na atualização.
+- Inicialização de tarefas.
+- Alterações de status.
+- Registro de conclusão.
+- Preservação de estados anteriores.
+- Consistência entre datas.
+- Conclusão antecipada ou atrasada.
+- Validação de argumentos.
+- Encapsulamento do histórico.
+- Preservação do estado em operações inválidas.
+- Criação de tarefas pela camada de aplicação.
 
-Os arquivos de testes de usuários e relacionamentos ainda estão vazios. O teste antigo do repositório está comentado e precisa ser atualizado.
+### Estratégia de testes
 
-## Próximos passos
+Os testes são divididos de acordo com as responsabilidades das camadas.
 
-- [x] Definir a proposta inicial do produto.
-- [x] Criar a modelagem conceitual inicial.
-- [x] Configurar Java e Maven.
-- [x] Implementar as regras iniciais de tarefas.
-- [x] Implementar histórico de mudanças de execução.
-- [x] Criar o contrato e o repositório de tarefas em memória.
-- [x] Implementar os casos de uso de CRUD de tarefas.
-- [x] Criar uma CLI provisória para usuários.
-- [x] Implementar testes unitários de tarefas, criação e atualização.
-- [ ] Completar validações de entradas, usuários e relacionamentos.
-- [ ] Padronizar exceções e formatos dos dados de saída.
-- [ ] Ampliar os testes de casos de uso e repositórios.
-- [ ] Conectar a inicialização do Spring e registrar todos os casos de uso.
-- [ ] Implementar controllers, rotas e tratamento de erros HTTP.
-- [ ] Disponibilizar a edição das demais configurações de tarefas.
-- [ ] Integrar PostgreSQL, JPA e migrações.
-- [ ] Implementar autenticação e autorização.
-- [ ] Definir ocorrências e implementar recorrência.
-- [ ] Implementar gestão de supporters e compartilhamento autorizado.
-- [ ] Implementar indicadores de acompanhamento.
-- [ ] Documentar a API.
-- [ ] Configurar integração contínua.
-- [ ] Conteinerizar e implantar a aplicação.
+**Testes de domínio**
 
-## Desenvolvimento assistido por IA
+Validam diretamente os modelos e suas regras de negócio, sem depender do Spring ou de mecanismos externos.
 
-O projeto utiliza inteligência artificial como apoio à revisão de código, documentação, discussão de arquitetura e elaboração de testes.
+**Testes de aplicação**
 
-O desenvolvimento busca manter a compreensão das implementações e a validação das sugestões por meio das regras do produto e de testes.
+Utilizam Mockito para simular as dependências dos casos de uso, permitindo verificar:
 
-## Origem
+- Execução das operações.
+- Interação com repositórios.
+- Tratamento de falhas.
+- Conversão dos resultados.
+- Persistência das alterações.
 
-Esta versão é uma reconstrução em Java do projeto originalmente desenvolvido em Python.
+A ampliação dos testes para os novos casos de uso constitui a próxima etapa do desenvolvimento.
 
-A implementação anterior está disponível em [Tomichi Python — versão desatualizada](https://github.com/VitorHGomesL/Tomichi-python-outdated).
+Os testes de integração, persistência e segurança serão desenvolvidos conforme essas funcionalidades forem implementadas.
+
+### Executando os testes
+
+Na raiz do projeto:
+
+```bash
+mvn clean test
+```
+
+Para executar uma classe específica:
+
+```bash
+mvn test -Dtest=TaskModelTest
+```
+
+---
+
+## Como executar
+
+### Pré-requisitos
+
+- JDK 25.
+- Apache Maven.
+- Git.
+- IDE compatível com Java e Maven.
+
+### Clonando o repositório
+
+```bash
+git clone https://github.com/VitorHGomesL/Tomichi.git
+```
+
+```bash
+cd Tomichi
+```
+
+### Compilando o projeto
+
+```bash
+mvn clean compile
+```
+
+### Executando a aplicação atual
+
+1. Abra o projeto como um projeto Maven na IDE.
+2. Configure o SDK para Java 25.
+3. Importe as dependências do Maven.
+4. Execute o método `main` da classe:
+
+```text
+io.github.vitorhgomesl.tomichi.Main
+```
+
+A execução atual disponibiliza uma interface provisória de terminal para gerenciamento de usuários.
+
+As operações de tarefas estão disponíveis por meio dos modelos e casos de uso Java.
+
+O projeto ainda não inicia um servidor HTTP.
+
+---
+
+## Roadmap
+
+### Etapa 1 — Fundação e domínio
+
+- [x] Definição da proposta do produto.
+- [x] Modelagem conceitual inicial.
+- [x] Configuração do projeto Java.
+- [x] Implementação das entidades iniciais.
+- [x] Implementação das regras de tarefas.
+- [x] Implementação do histórico de execução.
+- [x] Implementação dos testes iniciais de domínio.
+
+### Etapa 2 — Camada de aplicação
+
+- [x] Implementação do contrato de repositório.
+- [x] Implementação do armazenamento em memória.
+- [x] Implementação dos DTOs.
+- [x] Implementação dos casos de uso de criação.
+- [x] Implementação dos casos de uso de consulta.
+- [x] Implementação dos casos de uso de configuração.
+- [x] Implementação dos casos de uso de execução.
+- [x] Implementação dos casos de uso de ciclo de vida.
+- [x] Implementação dos casos de uso de compartilhamento.
+- [x] Organização dos casos de uso por funcionalidade.
+- [x] Anotação dos casos de uso como componentes do Spring.
+- [ ] Testes unitários de todos os casos de uso.
+- [ ] Revisão dos contratos de entrada e saída.
+- [ ] Implementação dos casos de uso de usuários.
+- [ ] Implementação dos casos de uso de relacionamentos.
+
+### Etapa 3 — API REST
+
+- [ ] Inicialização completa do contexto Spring.
+- [ ] Implementação dos controllers.
+- [ ] Definição dos endpoints.
+- [ ] Validação das requisições.
+- [ ] Tratamento centralizado de exceções.
+- [ ] Padronização das respostas HTTP.
+- [ ] Documentação com OpenAPI.
+- [ ] Testes de integração.
+
+### Etapa 4 — Persistência
+
+- [ ] Modelagem relacional definitiva.
+- [ ] Configuração do PostgreSQL.
+- [ ] Implementação das entidades de persistência.
+- [ ] Integração com Spring Data JPA.
+- [ ] Implementação das migrações com Flyway.
+- [ ] Gerenciamento de transações.
+- [ ] Testes de persistência.
+
+### Etapa 5 — Segurança
+
+- [ ] Implementação da autenticação.
+- [ ] Implementação da autorização.
+- [ ] Gerenciamento seguro de credenciais.
+- [ ] Verificação da propriedade das tarefas.
+- [ ] Controle de acesso dos supporters.
+- [ ] Revisão de segurança baseada no OWASP.
+- [ ] Testes de segurança.
+
+### Etapa 6 — Funcionalidades avançadas
+
+- [ ] Configuração de recorrência semanal.
+- [ ] Configuração de recorrência mensal.
+- [ ] Modelagem das ocorrências individuais.
+- [ ] Geração automática de novos ciclos.
+- [ ] Gerenciamento de vínculos entre usuários.
+- [ ] Sistema de convites.
+- [ ] Acompanhamento de tarefas compartilhadas.
+- [ ] Indicadores de desempenho.
+- [ ] Notificações.
+
+### Etapa 7 — Infraestrutura e implantação
+
+- [ ] Conteinerização com Docker.
+- [ ] Configuração dos ambientes.
+- [ ] Pipeline de integração contínua.
+- [ ] Automação dos testes.
+- [ ] Logging estruturado.
+- [ ] Monitoramento da aplicação.
+- [ ] Implantação em ambiente AWS.
+
+---
+
+## Desenvolvimento assistido por inteligência artificial
+
+O Tomichi utiliza ferramentas de inteligência artificial como apoio ao desenvolvimento de software, incluindo:
+
+- Discussões arquiteturais.
+- Revisões de código.
+- Identificação de problemas.
+- Elaboração de testes.
+- Documentação técnica.
+- Planejamento de funcionalidades.
+
+As sugestões são analisadas considerando as necessidades do produto, as regras de negócio e os princípios de engenharia de software adotados.
+
+O objetivo é utilizar a inteligência artificial como ferramenta de produtividade e aprendizado, mantendo a compreensão técnica das decisões e implementações.
+
+---
+
+## Histórico do projeto
+
+O Tomichi foi originalmente desenvolvido em Python.
+
+A versão atual representa uma reconstrução do projeto em Java, com uma nova abordagem arquitetural e maior foco em engenharia de software, modelagem de domínio, testes e manutenção.
+
+A implementação anterior está disponível em:
+
+[Tomichi Python — versão desatualizada](https://github.com/VitorHGomesL/Tomichi-python-outdated)
+
+---
 
 ## Licença
 
-O repositório contém a licença **GNU GPL v3**. Consulte o arquivo [LICENSE](LICENSE).
+Este projeto está licenciado sob a GNU General Public License v3.0.
+
+Consulte o arquivo [LICENSE](LICENSE) para mais informações.
+
+---
 
 ## Autor
 
 **Vitor Gomes**
 
-[GitHub](https://github.com/VitorHGomesL) · [LinkedIn](https://www.linkedin.com/in/vitorhgomesl/).linkedin.com/in/vitorhgomesl/)
+Estudante de Análise e Desenvolvimento de Sistemas, com foco em desenvolvimento backend Java e engenharia de software.
+
+- [GitHub](https://github.com/VitorHGomesL)
+- [LinkedIn](https://www.linkedin.com/in/vitorhgomesl/)
+
+---
+
+**Tomichi — Habit and Task Management System**
