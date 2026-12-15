@@ -1,7 +1,8 @@
 package io.github.vitorhgomesl.tomichi.application;
 
-import io.github.vitorhgomesl.tomichi.application.input.CreateTaskInput;
-import io.github.vitorhgomesl.tomichi.application.output.TaskOutput;
+import io.github.vitorhgomesl.tomichi.application.task.input.CreateTaskInput;
+import io.github.vitorhgomesl.tomichi.application.task.output.TaskOutput;
+import io.github.vitorhgomesl.tomichi.application.task.usecase.creation.CreateTaskUseCase;
 import io.github.vitorhgomesl.tomichi.domain.TaskRepository;
 import io.github.vitorhgomesl.tomichi.domain.model.TaskModel;
 import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;

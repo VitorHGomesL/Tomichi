@@ -1,12 +1,11 @@
-package io.github.vitorhgomesl.tomichi.application;
+package io.github.vitorhgomesl.tomichi.application.task.usecase.lifecycle;
 
-import io.github.vitorhgomesl.tomichi.application.output.TaskOutput;
 import io.github.vitorhgomesl.tomichi.domain.TaskId;
 import io.github.vitorhgomesl.tomichi.domain.TaskRepository;
 import io.github.vitorhgomesl.tomichi.domain.exception.TaskNotFoundException;
-import io.github.vitorhgomesl.tomichi.domain.model.TaskModel;
-import org.springframework.scheduling.config.Task;
+import org.springframework.stereotype.Service;
 
+@Service
 public class DeleteTaskUseCase {
     private final TaskRepository repository;
 

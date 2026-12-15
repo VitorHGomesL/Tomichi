@@ -1,4 +1,4 @@
-package io.github.vitorhgomesl.tomichi.application.input;
+package io.github.vitorhgomesl.tomichi.application.task.input;
 
 import io.github.vitorhgomesl.tomichi.domain.model.UserPerformerModel;
 
